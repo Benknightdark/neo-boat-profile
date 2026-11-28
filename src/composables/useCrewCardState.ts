@@ -1,9 +1,10 @@
 import { getCurrentInstance, onUnmounted, ref, shallowRef } from 'vue';
 import type { CrewCardData, FleetId, PhotoToneFilter } from '@/types/crew';
-import { formatBoardingDate, generateCrewSerial } from '@/utils/serialNumber';
+import { generateCrewSerial } from '@/utils/serialNumber';
 
 export const MIN_PHOTO_ZOOM = 1;
 export const MAX_PHOTO_ZOOM = 2.5;
+const DEFAULT_BOARDING_DATE = '2027.03.14';
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 /** 限制照片縮放倍率於安全範圍內 */
@@ -39,7 +40,7 @@ export function useCrewCardState() {
   const name = ref('');
   const fleetId = ref<FleetId>('south');
   const serialNumber = ref(generateCrewSerial());
-  const boardingDate = ref(formatBoardingDate());
+  const boardingDate = ref(DEFAULT_BOARDING_DATE);
   const photoUrl = ref<string | null>(null);
   const photoImage = shallowRef<HTMLImageElement | null>(null);
   const photoError = ref<string | null>(null);
@@ -130,7 +131,7 @@ export function useCrewCardState() {
     name.value = '';
     fleetId.value = 'south';
     serialNumber.value = generateCrewSerial();
-    boardingDate.value = formatBoardingDate();
+    boardingDate.value = DEFAULT_BOARDING_DATE;
     clearPhoto();
   }
 
