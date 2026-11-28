@@ -13,7 +13,7 @@
 | 介面元件 | 顯示表單、Canvas 預覽、相機視窗、主視覺與裝飾 SVG | 型別、艦隊設定、工作區傳入的 props 與事件 | 沒有已確認的禁止依賴清單或機械檢查 | `src/components/` |
 | Composables | 管理船員證反應式狀態、照片生命週期與相機串流 | Vue、`src/types/`、`src/utils/` 及瀏覽器媒體 API | 沒有已確認的禁止依賴清單或機械檢查 | `src/composables/` |
 | 領域工具與設定 | 產生編號／日期／檔名、繪製插圖與船員證 Canvas、定義艦隊與資料型別 | `src/types/`、`src/constants/` 和 Canvas 瀏覽器 API | 沒有已確認的禁止依賴清單或機械檢查 | `src/utils/`、`src/constants/`、`src/types/` |
-| 測試與建置設定 | 執行元件／工具測試、型別檢查與靜態建置 | Vitest、Vue Test Utils、Vite 設定 | 無獨立架構檢查器 | `package.json`、`vite.config.ts`、`src/**/__tests__/` |
+| 測試與建置設定 | 執行 unit tests、瀏覽器 E2E、型別檢查與靜態建置 | Vitest、Vue Test Utils、Playwright、Vite 設定 | 無獨立架構檢查器 | `package.json`、`vite.config.ts`、`playwright.config.ts`、`src/**/__tests__/`、`e2e/` |
 
 依賴方向是由目前匯入關係整理而成的文件描述；專案尚無可執行的依賴邊界檢查，不應把表格當成機械保證。
 
@@ -37,7 +37,7 @@
 | 不變量 | 狀態 | 驗證方式 |
 | :--- | :--- | :--- |
 | TypeScript 應用程式啟用 strict 檢查 | 可執行規則 | `bun run type-check` 或 `bun run build` |
-| 元件與工具測試通過，且可完成正式建置 | 可執行規則 | `bun run verify` |
+| Unit tests、瀏覽器 E2E 與正式建置通過 | 可執行規則 | `bun run verify` |
 | 匯入邊界符合本文件描述 | 文件規則；無架構檢查器 | 審查 `src/` 匯入與本文件 |
 
 ## 未確認事項

@@ -9,13 +9,16 @@
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit",
     "test": "vitest run",
-    "verify": "bun run test --reporter=dot && bun run build"
+    "e2e:install": "playwright install chromium",
+    "e2e": "bun run build && playwright test",
+    "verify": "bun run test --reporter=dot && bun run e2e"
   },
   "dependencies": {
     "lucide-vue-next": "^0.475.0",
     "vue": "^3.5.13"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@vitejs/plugin-vue": "^5.2.1",
     "@vue/test-utils": "^2.4.6",
     "happy-dom": "^16.8.1",

@@ -20,7 +20,7 @@
 
 ## 驗證
 
-統一驗證命令：`bun run verify`。它會執行測試及正式建置；建置包含 Vue 型別檢查。
+統一驗證命令：`bun run verify`。它會依序執行 unit tests、E2E 與正式建置；建置包含 Vue 型別檢查。
 
 ## 工作規則
 

@@ -50,7 +50,7 @@ describe('useCrewCardState Composable', () => {
     expect(state.name.value).toBe('');
     expect(state.fleetId.value).toBe('south');
     expect(state.serialNumber.value).toMatch(/^NO\.\d{6}$/);
-    expect(state.boardingDate.value).toMatch(/^\d{4}\.\d{2}\.\d{2}$/);
+    expect(state.boardingDate.value).toBe('2027.03.14');
     expect(state.zoom.value).toBe(1);
     expect(state.offsetX.value).toBe(0);
     expect(state.offsetY.value).toBe(0);
@@ -104,6 +104,18 @@ describe('useCrewCardState Composable', () => {
     const ok = await state.setPhotoFromBlob(textBlob);
     expect(ok).toBe(false);
     expect(state.photoError.value).toContain('圖片格式');
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('應拒絕超過 20 MB 的照片且不建立 ObjectURL', async () => {
+    const state = useCrewCardState();
+    const oversizedBlob = new Blob(['photo'], { type: 'image/png' });
+    Object.defineProperty(oversizedBlob, 'size', { value: 20 * 1024 * 1024 + 1 });
+
+    const ok = await state.setPhotoFromBlob(oversizedBlob);
+    expect(ok).toBe(false);
+    expect(state.photoError.value).toContain('20MB');
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
   });
 
   it('重抽編號與全部重設應正確更新狀態', async () => {
@@ -120,6 +132,7 @@ describe('useCrewCardState Composable', () => {
     state.resetAll();
     expect(state.name.value).toBe('');
     expect(state.fleetId.value).toBe('south');
+    expect(state.boardingDate.value).toBe('2027.03.14');
     expect(state.filter.value).toBe('none');
   });
 });
