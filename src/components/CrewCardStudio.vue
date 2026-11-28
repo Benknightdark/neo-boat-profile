@@ -61,6 +61,7 @@ import CrewCardPreview from '@/components/CrewCardPreview.vue';
 import CrewFormPanel from '@/components/CrewFormPanel.vue';
 import PhotoCaptureModal from '@/components/PhotoCaptureModal.vue';
 import { useCrewCardState } from '@/composables/useCrewCardState';
+import { buildCrewCardFilename } from '@/utils/downloadFilename';
 
 const {
   name,
@@ -139,11 +140,6 @@ async function handleCapturedBlob(blob: Blob) {
   }
 }
 
-function buildDownloadFilename(): string {
-  const cleanName = (name.value.trim() || 'crew').replace(/[^\p{L}\p{N}_-]+/gu, '-');
-  return `forever-young-crew-${cleanName}.png`;
-}
-
 async function handleDownloadCard() {
   if (!previewComponent.value || isDownloading.value) {
     return;
@@ -154,7 +150,7 @@ async function handleDownloadCard() {
     const downloadUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = downloadUrl;
-    link.download = buildDownloadFilename();
+    link.download = buildCrewCardFilename(fleetId.value, name.value);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -174,7 +170,9 @@ async function handleShareCard() {
   isDownloading.value = true;
   try {
     const blob = await previewComponent.value.exportPngBlob();
-    const file = new File([blob], buildDownloadFilename(), { type: 'image/png' });
+    const file = new File([blob], buildCrewCardFilename(fleetId.value, name.value), {
+      type: 'image/png',
+    });
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({

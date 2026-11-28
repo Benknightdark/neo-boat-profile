@@ -226,8 +226,8 @@ defineExpose({
 .porthole-drag-hotspot {
   position: absolute;
   left: 50%;
-  top: 33.75%;
-  width: 39.5%;
+  top: 35.31%;
+  width: 38.5%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;

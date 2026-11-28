@@ -108,10 +108,16 @@ export function drawSeagulls(ctx: CanvasRenderingContext2D): void {
 }
 
 /** 繪製斜戴於船艙圓窗左上方的文青手繪水手帽 */
-export function drawSailorCap(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
+export function drawSailorCap(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale = 0.85,
+): void {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(-0.36);
+  ctx.rotate(-0.38);
+  ctx.scale(scale, scale);
 
   // 柔和紙感陰影
   ctx.fillStyle = 'rgba(18, 41, 58, 0.16)';
@@ -203,13 +209,13 @@ export function drawNauticalRope(
   const leftX = cx - outerRadius - 4;
   const rightX = cx + outerRadius + 4;
   const anchorY = cy + 16;
-  const sagY = cy + outerRadius + 66;
+  const sagY = cy + outerRadius + 50;
 
   ctx.save();
   // 外層深海墨藍繩身描邊
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#1A3A52';
-  ctx.lineWidth = 24;
+  ctx.lineWidth = 22;
   ctx.beginPath();
   ctx.moveTo(leftX, anchorY);
   ctx.bezierCurveTo(leftX + 14, sagY - 12, cx - 130, sagY + 8, cx, sagY + 8);
@@ -218,7 +224,7 @@ export function drawNauticalRope(
 
   // 內層溫潤麻繩底色
   ctx.strokeStyle = '#EFE9DC';
-  ctx.lineWidth = 16;
+  ctx.lineWidth = 15;
   ctx.stroke();
 
   // 麻繩編織斜紋節點
