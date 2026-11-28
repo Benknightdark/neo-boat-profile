@@ -1,0 +1,125 @@
+/* 文青海洋 SVG 動畫關鍵影格系統 */
+
+/* 多層無縫大海平移（軌道寬度為 200%，位移 -50% 達成無縫循環） */
+@keyframes fy-wave-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* 海面垂直潮汐起伏 */
+@keyframes fy-wave-heave {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+/* 大船左右平緩巡航滑移 */
+@keyframes fy-ship-cruise {
+  0%,
+  100% {
+    transform: translate3d(-16px, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, 0, 0);
+  }
+}
+
+/* 大船隨海浪輕微上下與傾斜搖擺 */
+@keyframes fy-ship-rock {
+  0%,
+  100% {
+    transform: translate3d(0, 3px, 0) rotate(-2.1deg);
+  }
+  25% {
+    transform: translate3d(0, -4px, 0) rotate(0.4deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(2.2deg);
+  }
+  75% {
+    transform: translate3d(0, 1px, 0) rotate(-0.6deg);
+  }
+}
+
+/* 風帆受海風吹拂鼓張 */
+@keyframes fy-sail-billow {
+  0%,
+  100% {
+    transform: scaleX(1) skewX(0deg);
+  }
+  50% {
+    transform: scaleX(1.03) skewX(-1.4deg);
+  }
+}
+
+/* 桅杆旗幟隨風飄揚 */
+@keyframes fy-flag-flutter {
+  0%,
+  100% {
+    transform: rotate(-4deg) scaleX(1);
+  }
+  50% {
+    transform: rotate(5deg) scaleX(0.92);
+  }
+}
+
+/* 船尾浪跡尾流波紋 */
+@keyframes fy-wake-pulse {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scaleX(0.92);
+  }
+  50% {
+    opacity: 0.35;
+    transform: translate3d(-14px, 1px, 0) scaleX(1.08);
+  }
+  100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scaleX(0.92);
+  }
+}
+
+/* 海鷗於晴空緩緩滑翔 */
+@keyframes fy-seagull-glide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(14px, -9px, 0) rotate(2.5deg);
+  }
+}
+
+/* 羅盤旭日微轉 */
+@keyframes fy-compass-breathe {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(6deg) scale(1.02);
+  }
+}
+
+/* 無障礙降動態偏好設定 */
+@media (prefers-reduced-motion: reduce) {
+  .fy-anim-wave,
+  .fy-anim-heave,
+  .fy-anim-ship-cruise,
+  .fy-anim-ship-rock,
+  .fy-anim-sail,
+  .fy-anim-flag,
+  .fy-anim-wake,
+  .fy-anim-seagull,
+  .fy-anim-compass {
+    animation: none !important;
+  }
+}

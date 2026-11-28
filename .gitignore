@@ -1,0 +1,23 @@
+# 依賴與建置產物
+node_modules/
+dist/
+dist-ssr/
+
+# 系統與環境檔案
+.DS_Store
+*.local
+
+# 禁止產出或追蹤其他套件管理器 Lockfile（本專案統一使用 bun.lock）
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# IDE 與編輯器暫存
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -1,0 +1,42 @@
+/* 文青海洋風全域設計系統 Tokens */
+:root {
+  /* 色票系統：宣紙、深海墨藍、霧海藍、海沫青與暖陽陶橘 */
+  --color-paper: #F6F2E9;
+  --color-paper-warm: #EFE9DC;
+  --color-paper-card: #FBF9F4;
+  --color-ink-navy: #1A3A52;
+  --color-ink-deep: #12293A;
+  --color-ink-muted: #506C80;
+  --color-ocean-mid: #3D6E8C;
+  --color-ocean-light: #78A5BE;
+  --color-ocean-pale: #D6E6EE;
+  --color-seafoam: #8BB5AE;
+  --color-sunset-coral: #D4886A;
+  --color-sunset-coral-dark: #BA6D4F;
+  --color-brass-gold: #C7A26B;
+
+  /* 邊線與表面階層 */
+  --color-border-soft: rgba(26, 58, 82, 0.14);
+  --color-border-strong: rgba(26, 58, 82, 0.28);
+  --color-surface-glass: rgba(251, 249, 244, 0.86);
+
+  /* 字體系統 */
+  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif;
+  --font-display: 'Playfair Display', 'Noto Serif TC', Georgia, serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 圓角與柔和紙張陰影 */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 9999px;
+
+  --shadow-paper: 0 12px 32px -12px rgba(26, 58, 82, 0.14), 0 2px 6px rgba(26, 58, 82, 0.06);
+  --shadow-card: 0 24px 56px -18px rgba(18, 41, 58, 0.28), 0 4px 14px rgba(26, 58, 82, 0.12);
+  --shadow-float: 0 10px 24px -8px rgba(212, 136, 106, 0.42);
+
+  /* 動態節奏 */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --container-max: 1160px;
+}
