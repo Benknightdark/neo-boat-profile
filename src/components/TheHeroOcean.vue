@@ -72,7 +72,7 @@
       <div class="hero-content">
         <p class="hero-kicker">
           <span class="kicker-dot" aria-hidden="true"></span>
-          <span>2026</span>
+          <span>2027</span>
         </p>
 
         <h1 class="hero-title">

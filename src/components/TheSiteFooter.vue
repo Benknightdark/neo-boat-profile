@@ -17,7 +17,7 @@
         <span class="footer-title">Forever Young 夢想啟航</span>
       </div>
 
-      <p class="footer-copy">© 2026 Forever Young 夢想啟航</p>
+      <p class="footer-copy">© 2027 Forever Young 夢想啟航</p>
     </div>
   </footer>
 </template>
