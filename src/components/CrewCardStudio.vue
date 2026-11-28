@@ -4,9 +4,6 @@
       <div class="studio-intro">
         <span class="studio-eyebrow">CREW REGISTRATION</span>
         <h2 class="studio-heading">製作你的 Forever Young 船員證</h2>
-        <p class="studio-lead">
-          依序上傳或拍下微笑頭像、寫上名字與所屬航區艦隊，右側將即時繪製 1080 × 1920 高畫質紀念船員證。
-        </p>
       </div>
 
       <div class="studio-grid">

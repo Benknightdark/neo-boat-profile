@@ -1,10 +1,6 @@
 <template>
   <section class="preview-column" aria-label="船員證即時預覽">
     <div class="preview-header">
-      <div class="preview-badge">
-        <Compass :size="15" />
-        <span>LIVE PREVIEW · 1080 × 1920</span>
-      </div>
       <span v-if="props.photoImage" class="drag-hint">
         <Move :size="14" />
         <span>可拖曳圓窗照片微調構圖</span>

@@ -17,11 +17,7 @@
         <span class="footer-title">Forever Young 夢想啟航</span>
       </div>
 
-      <p class="footer-privacy">
-        照片僅於您的瀏覽器本機進行裁切與繪圖合成，絕不會上傳至任何外部伺服器。
-      </p>
-
-      <p class="footer-copy">© 2026 Forever Young 夢想啟航 · 南部艦隊 / 雲嘉艦隊 / 中部艦隊</p>
+      <p class="footer-copy">© 2026 Forever Young 夢想啟航</p>
     </div>
   </footer>
 </template>

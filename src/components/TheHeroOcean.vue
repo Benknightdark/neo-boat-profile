@@ -72,7 +72,7 @@
       <div class="hero-content">
         <p class="hero-kicker">
           <span class="kicker-dot" aria-hidden="true"></span>
-          <span>TAIWAN MARITIME CREW PASS · 2026</span>
+          <span>2026</span>
         </p>
 
         <h1 class="hero-title">
@@ -80,10 +80,6 @@
           <span class="hero-title-zh">夢想啟航</span>
         </h1>
 
-        <p class="hero-subtitle">
-          迎向微鹹海風，拍下或挑選一張你的微笑照片，<br class="subtitle-break" />
-          選擇專屬艦隊，領取印有你名字的文青航行船員證。
-        </p>
 
         <div class="hero-actions">
           <a href="#crew-studio" class="hero-cta">

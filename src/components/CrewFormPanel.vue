@@ -135,7 +135,6 @@
         <span class="step-badge">02</span>
         <div class="step-title-group">
           <h2 class="step-title">填寫船員名稱</h2>
-          <p class="step-desc">輸入想要印在船員證上的姓名或航海暱稱</p>
         </div>
       </div>
 
