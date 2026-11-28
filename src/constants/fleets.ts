@@ -25,7 +25,7 @@ export const FLEET_OPTIONS = [
     label: '中部',
     fleetTitle: '中部艦隊',
     englishLabel: 'CENTRAL FLEET',
-    tagline: '中乘風築夢',
+    tagline: '乘風築夢',
     accentColor: '#5A8C83',
     emblemType: 'sail',
   },
