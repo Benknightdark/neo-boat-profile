@@ -1,11 +1,5 @@
 import { getFleetById } from '@/constants/fleets';
-import type { CrewCardData } from '@/types/crew';
-import {
-  QR_MODULE_SIZE,
-  QR_QUIET_ZONE_MODULES,
-  drawArtisticQrPhoto,
-} from '@/utils/artisticQrRenderer';
-import { getCrewCardQrMatrix } from '@/utils/qrCode';
+import type { CrewCardData, PhotoToneFilter } from '@/types/crew';
 import {
   drawCardSailingShip,
   drawFleetEmblem,
@@ -19,21 +13,16 @@ import {
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1920;
 
-/** 方形航海 QR 頭像框（含四邊等寬 12px 外框與四周 1 模組靜默區） */
-export const QR_FRAME_X = 108;
-export const QR_FRAME_Y = 270;
-export const QR_FRAME_WIDTH = 864;
-export const QR_FRAME_HEIGHT = 864;
+/** 放大約 2 倍之方形航海頭像相框（四邊等寬 12px 深海墨藍外框） */
+export const PHOTO_FRAME_X = 108;
+export const PHOTO_FRAME_Y = 270;
+export const PHOTO_FRAME_WIDTH = 864;
+export const PHOTO_FRAME_HEIGHT = 864;
 
-/** QR 白色靜默區畫布座標（Version 4: 33 + 2 = 35 模組 × 24px = 840px） */
-export const QR_CANVAS_X = 120;
-export const QR_CANVAS_Y = 282;
-export const QR_CANVAS_SIZE = 840;
-
-/** 內部使用者照片與 QR 融合區座標（33 模組 × 24px = 792px，邊長約為原 400px 圓窗的 2 倍） */
-export const QR_PHOTO_X = QR_CANVAS_X + QR_QUIET_ZONE_MODULES * QR_MODULE_SIZE;
-export const QR_PHOTO_Y = QR_CANVAS_Y + QR_QUIET_ZONE_MODULES * QR_MODULE_SIZE;
-export const QR_PHOTO_SIZE = QR_CANVAS_SIZE - QR_QUIET_ZONE_MODULES * QR_MODULE_SIZE * 2;
+/** 內部純淨使用者頭像繪製區（840 × 840 px，邊長為原 400px 圓窗的 2.1 倍） */
+export const PHOTO_BOX_X = 120;
+export const PHOTO_BOX_Y = 282;
+export const PHOTO_BOX_SIZE = 840;
 
 /** 繪製上下頂底標語橫條 */
 function drawMarqueeBar(ctx: CanvasRenderingContext2D, y: number, height: number): void {
@@ -60,7 +49,7 @@ function drawMarqueeBar(ctx: CanvasRenderingContext2D, y: number, height: number
   ctx.restore();
 }
 
-/** 繪製頂部手寫襯線感品牌主標題（收斂高度至 y ≈ 246px，與 QR 外框保留 26px 留白） */
+/** 繪製頂部手寫襯線感品牌主標題（收斂高度至 y ≈ 246px，與相框保留 24px 留白） */
 function drawBrandHeader(ctx: CanvasRenderingContext2D): void {
   ctx.save();
 
@@ -104,7 +93,7 @@ function drawBrandHeader(ctx: CanvasRenderingContext2D): void {
   ctx.restore();
 }
 
-/** 繪製左右側邊直排航海資訊與船員編號（嚴格保持於 x < 108 與 x > 972 淨空帶，避免遮擋 QR） */
+/** 繪製左右側邊直排航海資訊與船員編號（保持於 x < 108 與 x > 972 淨空帶，避免遮擋相框） */
 function drawSideMetadata(ctx: CanvasRenderingContext2D, serialNumber: string): void {
   ctx.save();
 
@@ -147,8 +136,35 @@ function drawSideMetadata(ctx: CanvasRenderingContext2D, serialNumber: string): 
   ctx.restore();
 }
 
-/** 繪製放大 2 倍的方形航海 QR 頭像框與彩色融合 QR Code（參考 amazing-qr -c 演算法） */
-function drawQrPortraitFrame(
+/** 依指定色調濾鏡繪製方形疊加色調（確保 Safari 與 Chrome 匯出皆一致） */
+function applySquarePhotoToneOverlay(
+  ctx: CanvasRenderingContext2D,
+  filter: PhotoToneFilter,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  if (filter === 'none') {
+    return;
+  }
+
+  ctx.save();
+  if (filter === 'coastal') {
+    ctx.fillStyle = 'rgba(104, 164, 194, 0.20)';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = 'rgba(246, 242, 233, 0.08)';
+    ctx.fillRect(x, y, size, size);
+  } else if (filter === 'film') {
+    ctx.fillStyle = 'rgba(212, 136, 106, 0.22)';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = 'rgba(199, 162, 107, 0.10)';
+    ctx.fillRect(x, y, size, size);
+  }
+  ctx.restore();
+}
+
+/** 繪製放大約 2 倍的純淨方形航海頭像相框（支援拖曳縮放、色調濾鏡與未上傳佔位插畫） */
+function drawPhotoFrame(
   ctx: CanvasRenderingContext2D,
   data: CrewCardData,
   photoImage: HTMLImageElement | null,
@@ -158,28 +174,40 @@ function drawQrPortraitFrame(
   // 外框柔和陰影
   ctx.fillStyle = 'rgba(18, 41, 58, 0.20)';
   ctx.beginPath();
-  ctx.roundRect(QR_FRAME_X + 8, QR_FRAME_Y + 12, QR_FRAME_WIDTH, QR_FRAME_HEIGHT, 24);
+  ctx.roundRect(
+    PHOTO_FRAME_X + 8,
+    PHOTO_FRAME_Y + 12,
+    PHOTO_FRAME_WIDTH,
+    PHOTO_FRAME_HEIGHT,
+    24,
+  );
   ctx.fill();
 
   // 深海墨藍外框
   ctx.fillStyle = '#1A3A52';
   ctx.beginPath();
-  ctx.roundRect(QR_FRAME_X, QR_FRAME_Y, QR_FRAME_WIDTH, QR_FRAME_HEIGHT, 24);
+  ctx.roundRect(PHOTO_FRAME_X, PHOTO_FRAME_Y, PHOTO_FRAME_WIDTH, PHOTO_FRAME_HEIGHT, 24);
   ctx.fill();
 
-  // 外框內緣細金米白飾線（完全位於 840×840 白色靜默區外側）
+  // 外框內緣細金米白飾線
   ctx.strokeStyle = 'rgba(246, 242, 233, 0.45)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(QR_FRAME_X + 4, QR_FRAME_Y + 4, QR_FRAME_WIDTH - 8, QR_FRAME_HEIGHT - 8, 18);
+  ctx.roundRect(
+    PHOTO_FRAME_X + 4,
+    PHOTO_FRAME_Y + 4,
+    PHOTO_FRAME_WIDTH - 8,
+    PHOTO_FRAME_HEIGHT - 8,
+    18,
+  );
   ctx.stroke();
 
-  // 四角砂金鉚釘（嚴格位於 840×840 白色靜默區之外）
+  // 四角砂金鉚釘
   const rivetPositions = [
-    [QR_FRAME_X + 6, QR_FRAME_Y + 6],
-    [QR_FRAME_X + QR_FRAME_WIDTH - 6, QR_FRAME_Y + 6],
-    [QR_FRAME_X + 6, QR_FRAME_Y + QR_FRAME_HEIGHT - 6],
-    [QR_FRAME_X + QR_FRAME_WIDTH - 6, QR_FRAME_Y + QR_FRAME_HEIGHT - 6],
+    [PHOTO_FRAME_X + 6, PHOTO_FRAME_Y + 6],
+    [PHOTO_FRAME_X + PHOTO_FRAME_WIDTH - 6, PHOTO_FRAME_Y + 6],
+    [PHOTO_FRAME_X + 6, PHOTO_FRAME_Y + PHOTO_FRAME_HEIGHT - 6],
+    [PHOTO_FRAME_X + PHOTO_FRAME_WIDTH - 6, PHOTO_FRAME_Y + PHOTO_FRAME_HEIGHT - 6],
   ] as const;
 
   for (const [rx, ry] of rivetPositions) {
@@ -192,15 +220,79 @@ function drawQrPortraitFrame(
     ctx.stroke();
   }
 
-  // 繪製含 1 模組精簡純白靜默區的彩色融合 QR Code（840 × 840 px）
-  drawArtisticQrPhoto(
-    ctx,
-    QR_CANVAS_X,
-    QR_CANVAS_Y,
-    getCrewCardQrMatrix(),
-    photoImage,
-    data.framing,
+  // 內部純淨照片繪製區（840 × 840 px）
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(PHOTO_BOX_X, PHOTO_BOX_Y, PHOTO_BOX_SIZE, PHOTO_BOX_SIZE);
+  ctx.clip();
+
+  const skyGrad = ctx.createLinearGradient(
+    PHOTO_BOX_X,
+    PHOTO_BOX_Y,
+    PHOTO_BOX_X,
+    PHOTO_BOX_Y + PHOTO_BOX_SIZE,
   );
+  skyGrad.addColorStop(0, '#FBF9F4');
+  skyGrad.addColorStop(1, '#DCEAF1');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(PHOTO_BOX_X, PHOTO_BOX_Y, PHOTO_BOX_SIZE, PHOTO_BOX_SIZE);
+
+  if (photoImage && photoImage.naturalWidth > 0 && photoImage.naturalHeight > 0) {
+    const baseScale = Math.max(
+      PHOTO_BOX_SIZE / photoImage.naturalWidth,
+      PHOTO_BOX_SIZE / photoImage.naturalHeight,
+    );
+    const drawScale = baseScale * data.framing.zoom;
+    const drawWidth = photoImage.naturalWidth * drawScale;
+    const drawHeight = photoImage.naturalHeight * drawScale;
+
+    const maxPanX = Math.max(0, (drawWidth - PHOTO_BOX_SIZE) / 2) + PHOTO_BOX_SIZE * 0.125;
+    const maxPanY = Math.max(0, (drawHeight - PHOTO_BOX_SIZE) / 2) + PHOTO_BOX_SIZE * 0.125;
+    const shiftX = data.framing.offsetX * maxPanX;
+    const shiftY = data.framing.offsetY * maxPanY;
+    const cx = PHOTO_BOX_X + PHOTO_BOX_SIZE / 2;
+    const cy = PHOTO_BOX_Y + PHOTO_BOX_SIZE / 2;
+
+    ctx.drawImage(
+      photoImage,
+      cx - drawWidth / 2 + shiftX,
+      cy - drawHeight / 2 + shiftY,
+      drawWidth,
+      drawHeight,
+    );
+
+    applySquarePhotoToneOverlay(ctx, data.framing.filter, PHOTO_BOX_X, PHOTO_BOX_Y, PHOTO_BOX_SIZE);
+  } else {
+    // 尚未上傳照片時的文青海洋預覽插畫
+    const cx = PHOTO_BOX_X + PHOTO_BOX_SIZE / 2;
+    const cy = PHOTO_BOX_Y + PHOTO_BOX_SIZE / 2;
+
+    ctx.fillStyle = 'rgba(61, 110, 140, 0.14)';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 86, 108, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy + 224, 214, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    drawWaveTripleMark(ctx, cx - 96, cy + 148, 192, 54, '#3D6E8C');
+
+    ctx.fillStyle = '#1A3A52';
+    ctx.font = '700 44px "Noto Serif TC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('拍 照 或 上 傳 頭 像', cx, cy - 6);
+    ctx.fillStyle = '#506C80';
+    ctx.font = '500 28px "Noto Sans TC", sans-serif';
+    ctx.fillText('登錄你的專屬航海記憶', cx, cy + 52);
+  }
+
+  ctx.restore();
+
+  // 相框內緣細線勾邊
+  ctx.strokeStyle = 'rgba(18, 41, 58, 0.18)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(PHOTO_BOX_X, PHOTO_BOX_Y, PHOTO_BOX_SIZE, PHOTO_BOX_SIZE);
 
   ctx.restore();
 }
@@ -447,8 +539,8 @@ export function renderCrewCardToCanvas(
   // 4. 登船成員卡片（先繪製，讓大船與繫纜樁能自然覆蓋於邊緣形成景深）
   drawBoardingMemberCard(ctx, data);
 
-  // 5. 放大 2 倍之方形航海 QR 頭像框與左上角水手帽（帽緣嚴格位於白色靜默區上方）
-  drawQrPortraitFrame(ctx, data, photoImage);
+  // 5. 放大約 2 倍之方形航海頭像相框與左上角水手帽
+  drawPhotoFrame(ctx, data, photoImage);
   drawSailorCap(ctx, 114, 240, 0.43);
 
   // 6. 底部港灣繫纜樁、燈塔剪影與航行大帆船

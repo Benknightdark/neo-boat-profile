@@ -129,7 +129,7 @@ onUnmounted(() => {
 async function handleSelectFile(file: File) {
   const ok = await setPhotoFromBlob(file);
   if (ok) {
-    showToast('已融合為專屬 QR 頭像，可拖曳微調構圖');
+    showToast('已載入頭像，可拖曳照片微調構圖');
   }
 }
 

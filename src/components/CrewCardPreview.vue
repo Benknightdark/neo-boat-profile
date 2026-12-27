@@ -3,7 +3,7 @@
     <div class="preview-header">
       <span v-if="props.photoImage" class="drag-hint">
         <Move :size="14" />
-        <span>可拖曳 QR 頭像微調構圖</span>
+        <span>可拖曳照片微調構圖</span>
       </span>
     </div>
 
@@ -17,13 +17,13 @@
           aria-label="Forever Young 夢想啟航船員證即時預覽畫布"
         ></canvas>
 
-        <!-- 僅覆蓋於方形 QR 照片融合區內部的透氣觸控／滑鼠拖曳熱區，確保手機捲動不卡頓 -->
+        <!-- 僅覆蓋於方形照片區內部的透氣觸控／滑鼠拖曳熱區，確保手機捲動不卡頓 -->
         <div
           v-if="props.photoImage"
-          class="qr-photo-drag-hotspot"
+          class="photo-drag-hotspot"
           :class="{ 'is-dragging': isDragging }"
           role="application"
-          aria-label="拖曳調整 QR 頭像照片位置"
+          aria-label="拖曳調整頭像照片位置"
           @pointerdown="handlePointerDown"
           @pointermove="handlePointerMove"
           @pointerup="handlePointerUp"
@@ -223,11 +223,11 @@ defineExpose({
   display: block;
 }
 
-.qr-photo-drag-hotspot {
+.photo-drag-hotspot {
   position: absolute;
   left: 50%;
   top: 36.56%;
-  width: 73.33%;
+  width: 77.78%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 8px;
@@ -235,7 +235,7 @@ defineExpose({
   touch-action: none;
 }
 
-.qr-photo-drag-hotspot.is-dragging {
+.photo-drag-hotspot.is-dragging {
   cursor: grabbing;
 }
 

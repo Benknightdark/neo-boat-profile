@@ -6,7 +6,7 @@
         <span class="step-badge">01</span>
         <div class="step-title-group">
           <h2 class="step-title">登錄船員頭像</h2>
-          <p class="step-desc">即時拍照或從相簿上傳，照片會放大並融合成可掃描的專屬 QR Code 頭像（導向 neo-map.vercel.app）</p>
+          <p class="step-desc">即時拍照或從相簿上傳，照片會自動裁切並放大填入船員證相框</p>
         </div>
       </div>
 
@@ -57,8 +57,8 @@
           <div class="uploaded-summary">
             <img :src="props.photoUrl" alt="已選取頭像縮圖" class="uploaded-thumb" />
             <div class="uploaded-meta">
-              <span class="uploaded-label">頭像已融合為專屬 QR Code</span>
-              <span class="uploaded-tip">可直接拖曳右側 QR 頭像微調位置</span>
+              <span class="uploaded-label">頭像已登錄至船員證</span>
+              <span class="uploaded-tip">可直接拖曳右側照片微調位置</span>
             </div>
             <button
               type="button"
