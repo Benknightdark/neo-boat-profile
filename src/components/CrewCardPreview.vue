@@ -3,7 +3,7 @@
     <div class="preview-header">
       <span v-if="props.photoImage" class="drag-hint">
         <Move :size="14" />
-        <span>可拖曳圓窗照片微調構圖</span>
+        <span>可拖曳 QR 頭像微調構圖</span>
       </span>
     </div>
 
@@ -17,13 +17,13 @@
           aria-label="Forever Young 夢想啟航船員證即時預覽畫布"
         ></canvas>
 
-        <!-- 僅覆蓋於船艙圓窗內部的透氣觸控／滑鼠拖曳熱區，確保手機捲動不卡頓 -->
+        <!-- 僅覆蓋於方形 QR 照片融合區內部的透氣觸控／滑鼠拖曳熱區，確保手機捲動不卡頓 -->
         <div
           v-if="props.photoImage"
-          class="porthole-drag-hotspot"
+          class="qr-photo-drag-hotspot"
           :class="{ 'is-dragging': isDragging }"
           role="application"
-          aria-label="拖曳調整圓窗內頭像位置"
+          aria-label="拖曳調整 QR 頭像照片位置"
           @pointerdown="handlePointerDown"
           @pointermove="handlePointerMove"
           @pointerup="handlePointerUp"
@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { Compass, Move } from 'lucide-vue-next';
+import { Move } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue';
 import type { CrewCardData } from '@/types/crew';
 import {
@@ -119,7 +119,7 @@ function handlePointerMove(event: PointerEvent) {
     return;
   }
   const rect = canvasEl.value?.getBoundingClientRect();
-  const scaleBase = rect && rect.width > 0 ? rect.width * 0.34 : 180;
+  const scaleBase = rect && rect.width > 0 ? rect.width * 0.55 : 220;
 
   const dx = (event.clientX - lastClientX) / scaleBase;
   const dy = (event.clientY - lastClientY) / scaleBase;
@@ -223,19 +223,19 @@ defineExpose({
   display: block;
 }
 
-.porthole-drag-hotspot {
+.qr-photo-drag-hotspot {
   position: absolute;
   left: 50%;
-  top: 35.31%;
-  width: 38.5%;
+  top: 36.35%;
+  width: 61.11%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  border-radius: 50%;
+  border-radius: 8px;
   cursor: grab;
   touch-action: none;
 }
 
-.porthole-drag-hotspot.is-dragging {
+.qr-photo-drag-hotspot.is-dragging {
   cursor: grabbing;
 }
 

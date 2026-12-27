@@ -6,7 +6,7 @@
         <span class="step-badge">01</span>
         <div class="step-title-group">
           <h2 class="step-title">登錄船員頭像</h2>
-          <p class="step-desc">即時拍照或從相簿上傳，照片會自動裁切進入船艙圓窗</p>
+          <p class="step-desc">即時拍照或從相簿上傳，照片會放大並融合成可掃描的專屬 QR Code 頭像（導向 neo-map.vercel.app）</p>
         </div>
       </div>
 
@@ -57,8 +57,8 @@
           <div class="uploaded-summary">
             <img :src="props.photoUrl" alt="已選取頭像縮圖" class="uploaded-thumb" />
             <div class="uploaded-meta">
-              <span class="uploaded-label">頭像已登錄至船艙圓窗</span>
-              <span class="uploaded-tip">可直接拖曳右側圓窗內照片微調位置</span>
+              <span class="uploaded-label">頭像已融合為專屬 QR Code</span>
+              <span class="uploaded-tip">可直接拖曳右側 QR 頭像微調位置</span>
             </div>
             <button
               type="button"
@@ -75,7 +75,7 @@
           <div class="framing-controls">
             <div class="slider-row">
               <label for="photo-zoom-slider" class="control-label">
-                <span>圓窗縮放</span>
+                <span>頭像縮放</span>
                 <span class="zoom-value">{{ zoom.toFixed(2) }}×</span>
               </label>
               <div class="slider-wrap">
@@ -129,29 +129,53 @@
       </p>
     </div>
 
-    <!-- 步驟 02：填寫船員名稱與船員編號 -->
+    <!-- 步驟 02：填寫船員真實姓名與船員編號 -->
     <div class="form-card">
       <div class="step-header">
         <span class="step-badge">02</span>
         <div class="step-title-group">
-          <h2 class="step-title">填寫船員名稱</h2>
+          <h2 class="step-title">填寫船員真實姓名</h2>
         </div>
       </div>
 
       <div class="field-group">
         <div class="field-label-row">
-          <label for="crew-name-input" class="field-label">姓名 / 暱稱</label>
+          <label for="crew-name-input" class="field-label">
+            <span>真實姓名</span>
+            <span class="required-badge">必填</span>
+          </label>
           <span class="char-counter">{{ name.length }} / 16</span>
         </div>
         <input
           id="crew-name-input"
+          ref="nameInput"
           v-model="name"
           type="text"
           maxlength="16"
-          placeholder="例如：林海風（未填寫時顯示預設示意名稱）"
+          required
+          aria-required="true"
+          aria-describedby="crew-name-warning"
+          :aria-invalid="isNameEmpty"
+          placeholder="請輸入正確的人名（必填，例如：王小明）"
           class="text-input"
+          :class="{ 'text-input-required-empty': isNameEmpty }"
           data-testid="input-crew-name"
         />
+
+        <div
+          id="crew-name-warning"
+          class="name-warning-alert"
+          role="alert"
+          data-testid="name-warning-alert"
+        >
+          <AlertTriangle :size="20" class="name-warning-icon" aria-hidden="true" />
+          <div class="name-warning-content">
+            <strong class="name-warning-title">重要提醒：一定要輸入正確的人名！</strong>
+            <p class="name-warning-desc">
+              船員證將直接印製您填寫的姓名，請務必輸入正確真實姓名，切勿填寫暱稱、代號或錯別字；未填寫正確人名將無法下載或分享。
+            </p>
+          </div>
+        </div>
       </div>
 
       <div class="serial-meta-bar">
@@ -212,10 +236,28 @@
 
     <!-- 產出與下載行動區 -->
     <div class="export-actions">
+      <div
+        v-if="isNameEmpty"
+        class="download-name-guard"
+        data-testid="download-name-guard"
+      >
+        <AlertTriangle :size="16" class="guard-icon" aria-hidden="true" />
+        <span>請先於步驟 02 輸入正確的人名，才能下載或分享船員證</span>
+        <button
+          type="button"
+          class="btn-focus-name"
+          data-testid="btn-focus-name"
+          @click="focusNameInput"
+        >
+          前往填寫
+        </button>
+      </div>
+
       <button
         type="button"
         class="btn-download-primary"
-        :disabled="props.isDownloading"
+        :class="{ 'is-blocked-by-name': isNameEmpty }"
+        :disabled="props.isDownloading || isNameEmpty"
         data-testid="btn-download-card"
         @click="emit('download')"
       >
@@ -228,7 +270,7 @@
           v-if="props.canShare"
           type="button"
           class="btn-secondary-action"
-          :disabled="props.isDownloading"
+          :disabled="props.isDownloading || isNameEmpty"
           @click="emit('share')"
         >
           <Share2 :size="17" />
@@ -250,6 +292,7 @@
 
 <script setup lang="ts">
 import {
+  AlertTriangle,
   Camera,
   Check,
   Dices,
@@ -260,7 +303,7 @@ import {
   Trash2,
   UploadCloud,
 } from 'lucide-vue-next';
-import { ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import { FLEET_OPTIONS, PHOTO_FILTER_OPTIONS } from '@/constants/fleets';
 import type { FleetId, PhotoToneFilter } from '@/types/crew';
 
@@ -291,7 +334,14 @@ const emit = defineEmits<{
 }>();
 
 const fileInputEl = useTemplateRef<HTMLInputElement>('fileInput');
+const nameInputEl = useTemplateRef<HTMLInputElement>('nameInput');
 const isDraggingFile = ref(false);
+const isNameEmpty = computed(() => name.value.trim().length === 0);
+
+function focusNameInput() {
+  nameInputEl.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  nameInputEl.value?.focus();
+}
 
 function triggerFilePicker() {
   fileInputEl.value?.click();
@@ -459,7 +509,7 @@ function handleFileDrop(event: DragEvent) {
 .uploaded-thumb {
   width: 52px;
   height: 52px;
-  border-radius: 50%;
+  border-radius: 10px;
   object-fit: cover;
   border: 2px solid var(--color-ink-navy);
   flex-shrink: 0;
@@ -598,9 +648,24 @@ function handleFileDrop(event: DragEvent) {
 }
 
 .field-label {
-  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--color-ink-navy);
+}
+
+.required-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background-color: #C83E2B;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .char-counter {
@@ -617,12 +682,61 @@ function handleFileDrop(event: DragEvent) {
   background-color: var(--color-paper);
   font-size: 1rem;
   font-weight: 500;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.text-input-required-empty {
+  border-color: #C83E2B;
+  background-color: #FFF9F8;
 }
 
 .text-input:focus {
   border-color: var(--color-ink-navy);
   background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(26, 58, 82, 0.14);
+}
+
+.text-input-required-empty:focus {
+  border-color: #C83E2B;
+  box-shadow: 0 0 0 3px rgba(200, 62, 43, 0.2);
+}
+
+.name-warning-alert {
+  margin-top: 0.35rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background-color: #FFF1EE;
+  border: 2px solid #C83E2B;
+  border-left: 6px solid #C83E2B;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.name-warning-icon {
+  flex-shrink: 0;
+  margin-top: 0.12rem;
+  color: #C83E2B;
+}
+
+.name-warning-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.name-warning-title {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #9E2A1B;
+  line-height: 1.35;
+}
+
+.name-warning-desc {
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: #6E1F14;
+  line-height: 1.5;
 }
 
 .serial-meta-bar {
@@ -761,6 +875,45 @@ function handleFileDrop(event: DragEvent) {
   gap: 0.75rem;
 }
 
+.download-name-guard {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background-color: #FFF1EE;
+  border: 1.5px solid #C83E2B;
+  color: #9E2A1B;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.guard-icon {
+  flex-shrink: 0;
+  color: #C83E2B;
+}
+
+.btn-focus-name {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0.3rem 0.72rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #C83E2B;
+  background-color: #FFFFFF;
+  color: #9E2A1B;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.btn-focus-name:hover {
+  background-color: #C83E2B;
+  color: #FFFFFF;
+}
+
 .btn-download-primary {
   display: flex;
   align-items: center;
@@ -788,6 +941,16 @@ function handleFileDrop(event: DragEvent) {
 .btn-download-primary:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+
+.btn-download-primary.is-blocked-by-name:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .secondary-action-row {

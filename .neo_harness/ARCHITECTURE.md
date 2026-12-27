@@ -12,17 +12,17 @@
 | 船員證工作區 | 協調表單、預覽、拍照視窗、狀態與下載／分享 | 元件、`useCrewCardState`、檔名工具 | 沒有已確認的禁止依賴清單或機械檢查 | `src/components/CrewCardStudio.vue` |
 | 介面元件 | 顯示表單、Canvas 預覽、相機視窗、主視覺與裝飾 SVG | 型別、艦隊設定、工作區傳入的 props 與事件 | 沒有已確認的禁止依賴清單或機械檢查 | `src/components/` |
 | Composables | 管理船員證反應式狀態、照片生命週期與相機串流 | Vue、`src/types/`、`src/utils/` 及瀏覽器媒體 API | 沒有已確認的禁止依賴清單或機械檢查 | `src/composables/` |
-| 領域工具與設定 | 產生編號／日期／檔名、繪製插圖與船員證 Canvas、定義艦隊與資料型別 | `src/types/`、`src/constants/` 和 Canvas 瀏覽器 API | 沒有已確認的禁止依賴清單或機械檢查 | `src/utils/`、`src/constants/`、`src/types/` |
-| 測試與建置設定 | 執行 unit tests、瀏覽器 E2E、型別檢查與靜態建置 | Vitest、Vue Test Utils、Playwright、Vite 設定 | 無獨立架構檢查器 | `package.json`、`vite.config.ts`、`playwright.config.ts`、`src/**/__tests__/`、`e2e/` |
+| 領域工具與設定 | 產生編號／日期／檔名、ISO/IEC 18004 Level H QR Code 矩陣、彩色照片融合 QR（參考 `x-hw/amazing-qr`）、繪製插圖與船員證 Canvas、定義艦隊與資料型別 | `src/types/`、`src/constants/` 和 Canvas 瀏覽器 API | 沒有已確認的禁止依賴清單或機械檢查 | `src/utils/`（含 `qrCode.ts`、`artisticQrRenderer.ts`、`crewCardRenderer.ts`）、`src/constants/`、`src/types/` |
+| 測試與建置設定 | 執行 unit tests（含 `jsqr` QR 解碼驗證）、瀏覽器 E2E（含匯出 PNG 掃碼驗證）、型別檢查與靜態建置 | Vitest、Vue Test Utils、Playwright、`jsqr`（僅 `devDependencies`）、Vite 設定 | 無獨立架構檢查器 | `package.json`、`vite.config.ts`、`playwright.config.ts`、`src/**/__tests__/`、`e2e/` |
 
 依賴方向是由目前匯入關係整理而成的文件描述；專案尚無可執行的依賴邊界檢查，不應把表格當成機械保證。
 
 ## 資料與控制流程
 
 1. `App.vue` 將主視覺、船員證工作區與頁尾組合成頁面。
-2. 工作區透過 `useCrewCardState` 管理姓名、艦隊、編號、日期、照片與構圖狀態；表單元件以 props／事件和工作區互動。
+2. 工作區透過 `useCrewCardState` 管理姓名、艦隊、編號、日期、照片與構圖狀態；表單元件以 props／事件和工作區互動。真實姓名為必填，空白時表單會停用下載／分享並於工作區二次阻擋。
 3. 照片可來自檔案選擇或使用者開啟的相機視窗。相機 Composable 取得影像串流並以 Canvas 擷取 Blob；照片狀態載入圖片供預覽及船員證繪製。
-4. Canvas renderer 產生 PNG Blob；使用者可下載，或在瀏覽器支援時呼叫原生分享功能。
+4. `qrCode.ts` 產生 `https://neo-map.vercel.app/` 之 Version 4 Level H QR Code 矩陣與功能圖案保護遮罩；`artisticQrRenderer.ts` 依 `x-hw/amazing-qr` 彩色融合模式合成含 4 模組靜默區的 `820 × 820 px` QR 頭像（內部照片區 `660 × 660 px`）；Canvas renderer 繪製完整 `1080 × 1920` 船員證並產生 PNG Blob 供下載或原生分享。
 5. 程式會在相機視窗關閉／卸載時停止串流，並在照片替換、清除或卸載時釋放對應 Object URL。
 
 ## 執行邊界

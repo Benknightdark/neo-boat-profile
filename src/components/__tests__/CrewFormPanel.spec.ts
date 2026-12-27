@@ -48,8 +48,27 @@ describe('CrewFormPanel 元件互動測試', () => {
     expect(fleetEvents).toEqual([['yunjia'], ['central'], ['south']]);
   });
 
-  it('點擊拍照與下載按鈕應分別觸發對應事件', async () => {
-    const wrapper = mountPanel();
+  it('應顯示顯眼的真實姓名警示說明，未填姓名或僅空白時停用下載並顯示引導', () => {
+    const emptyWrapper = mountPanel({ name: '' });
+    const alert = emptyWrapper.get('[data-testid="name-warning-alert"]');
+    expect(alert.text()).toContain('一定要輸入正確的人名');
+    expect(emptyWrapper.get('[data-testid="download-name-guard"]').exists()).toBe(true);
+    expect(
+      emptyWrapper.get('[data-testid="btn-download-card"]').attributes('disabled'),
+    ).toBeDefined();
+
+    const whitespaceWrapper = mountPanel({ name: '   ' });
+    expect(
+      whitespaceWrapper.get('[data-testid="btn-download-card"]').attributes('disabled'),
+    ).toBeDefined();
+    expect(whitespaceWrapper.get('[data-testid="download-name-guard"]').exists()).toBe(true);
+  });
+
+  it('點擊拍照與重抽編號應觸發事件；填寫正確姓名後才啟用下載按鈕', async () => {
+    const wrapper = mountPanel({ name: '王小明' });
+
+    expect(wrapper.find('[data-testid="download-name-guard"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="btn-download-card"]').attributes('disabled')).toBeUndefined();
 
     await wrapper.get('[data-testid="btn-open-camera"]').trigger('click');
     expect(wrapper.emitted('open-camera')).toHaveLength(1);

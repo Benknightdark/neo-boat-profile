@@ -129,7 +129,7 @@ onUnmounted(() => {
 async function handleSelectFile(file: File) {
   const ok = await setPhotoFromBlob(file);
   if (ok) {
-    showToast('已載入頭像，可拖曳圓窗微調構圖');
+    showToast('已融合為專屬 QR 頭像，可拖曳微調構圖');
   }
 }
 
@@ -141,6 +141,10 @@ async function handleCapturedBlob(blob: Blob) {
 }
 
 async function handleDownloadCard() {
+  if (!name.value.trim()) {
+    showToast('請先輸入正確的人名，再下載船員證');
+    return;
+  }
   if (!previewComponent.value || isDownloading.value) {
     return;
   }
@@ -164,6 +168,10 @@ async function handleDownloadCard() {
 }
 
 async function handleShareCard() {
+  if (!name.value.trim()) {
+    showToast('請先輸入正確的人名，再下載船員證');
+    return;
+  }
   if (!previewComponent.value || isDownloading.value) {
     return;
   }
