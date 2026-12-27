@@ -119,7 +119,7 @@ function handlePointerMove(event: PointerEvent) {
     return;
   }
   const rect = canvasEl.value?.getBoundingClientRect();
-  const scaleBase = rect && rect.width > 0 ? rect.width * 0.55 : 220;
+  const scaleBase = rect && rect.width > 0 ? rect.width * 0.65 : 260;
 
   const dx = (event.clientX - lastClientX) / scaleBase;
   const dy = (event.clientY - lastClientY) / scaleBase;
@@ -226,8 +226,8 @@ defineExpose({
 .qr-photo-drag-hotspot {
   position: absolute;
   left: 50%;
-  top: 36.35%;
-  width: 61.11%;
+  top: 36.56%;
+  width: 73.33%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 8px;

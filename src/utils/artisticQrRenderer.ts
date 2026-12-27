@@ -7,13 +7,13 @@
 import type { PhotoFraming, PhotoToneFilter } from '@/types/crew';
 import type { QrMatrix } from '@/utils/qrCode';
 
-/** ISO/IEC 18004 標準靜默區寬度（模組數） */
-export const QR_QUIET_ZONE_MODULES = 4;
+/** 精簡純白靜默區寬度（1 模組 = 24px，兼顧俐落視覺與掃碼穩定度） */
+export const QR_QUIET_ZONE_MODULES = 1;
 
-/** 單一邏輯模組繪製邊長（px）：V4 (33×33) 對應內部 660×660、含留白總計 820×820 */
-export const QR_MODULE_SIZE = 20;
+/** 單一邏輯模組繪製邊長（px）：V4 (33×33) 對應內部 792×792、含 1 模組留白總計 840×840 */
+export const QR_MODULE_SIZE = 24;
 
-/** 資料模組中央高對比核心點邊長比例（20px 模組對應 8×8 對稱方點，外圍 84% 保留人像） */
+/** 資料模組中央高對比核心點邊長比例（24px 模組對應 10×10 對稱方點，外圍 83% 保留人像） */
 export const QR_CENTER_DOT_RATIO = 0.4;
 
 /** 純像素融合後之 RGBA 影像緩衝區（不依賴 DOM，便於單元測試與掃碼驗證） */

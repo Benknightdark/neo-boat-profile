@@ -83,11 +83,21 @@ test('可顯示姓名警示並防呆、放大融合彩色人像 QR Code 且匯�
   await expect(page.getByTestId('download-name-guard')).toBeHidden();
   await expect(page.getByTestId('btn-download-card')).toBeEnabled();
 
-  await page.getByTestId('fleet-option-central').click();
-  await expect(page.getByTestId('fleet-option-central')).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  // 驗證新增之萌獸艦隊與支援艦隊選項可見並可正確切換
+  const mengshouOption = page.getByTestId('fleet-option-mengshou');
+  const supportOption = page.getByTestId('fleet-option-support');
+  await expect(mengshouOption).toContainText('10-16歲');
+  await expect(mengshouOption).toContainText('萌獸艦隊');
+  await expect(supportOption).toContainText('其他區');
+  await expect(supportOption).toContainText('支援艦隊');
+
+  await mengshouOption.click();
+  await expect(mengshouOption).toHaveAttribute('aria-checked', 'true');
+  await supportOption.click();
+  await expect(supportOption).toHaveAttribute('aria-checked', 'true');
+
+  await mengshouOption.click();
+  await expect(mengshouOption).toHaveAttribute('aria-checked', 'true');
 
   // 產生 400×400 彩色模擬人像 PNG 並上傳
   const avatarDataUrl = await page.evaluate(() => {
@@ -158,7 +168,7 @@ test('可顯示姓名警示並防呆、放大融合彩色人像 QR Code 且匯�
     page.getByTestId('btn-download-card').click(),
   ]);
 
-  expect(download.suggestedFilename()).toBe('中部艦隊-E2E 測試船員.png');
+  expect(download.suggestedFilename()).toBe('萌獸艦隊-E2E 測試船員.png');
   const downloadedPath = await download.path();
   if (!downloadedPath) {
     throw new Error('沒有取得下載的船員證檔案。');

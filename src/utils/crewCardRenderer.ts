@@ -19,18 +19,18 @@ import {
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1920;
 
-/** 方形航海 QR 頭像框（含四邊等寬 16px 外框與四周 4 模組靜默區） */
-export const QR_FRAME_X = 114;
-export const QR_FRAME_Y = 272;
-export const QR_FRAME_WIDTH = 852;
-export const QR_FRAME_HEIGHT = 852;
+/** 方形航海 QR 頭像框（含四邊等寬 12px 外框與四周 1 模組靜默區） */
+export const QR_FRAME_X = 108;
+export const QR_FRAME_Y = 270;
+export const QR_FRAME_WIDTH = 864;
+export const QR_FRAME_HEIGHT = 864;
 
-/** QR 白色靜默區畫布座標（Version 4: 33 + 8 = 41 模組 × 20px = 820px） */
-export const QR_CANVAS_X = 130;
-export const QR_CANVAS_Y = 288;
-export const QR_CANVAS_SIZE = 820;
+/** QR 白色靜默區畫布座標（Version 4: 33 + 2 = 35 模組 × 24px = 840px） */
+export const QR_CANVAS_X = 120;
+export const QR_CANVAS_Y = 282;
+export const QR_CANVAS_SIZE = 840;
 
-/** 內部使用者照片與 QR 融合區座標（33 模組 × 20px = 660px，面積為原 400px 圓窗的 3.47 倍） */
+/** 內部使用者照片與 QR 融合區座標（33 模組 × 24px = 792px，邊長約為原 400px 圓窗的 2 倍） */
 export const QR_PHOTO_X = QR_CANVAS_X + QR_QUIET_ZONE_MODULES * QR_MODULE_SIZE;
 export const QR_PHOTO_Y = QR_CANVAS_Y + QR_QUIET_ZONE_MODULES * QR_MODULE_SIZE;
 export const QR_PHOTO_SIZE = QR_CANVAS_SIZE - QR_QUIET_ZONE_MODULES * QR_MODULE_SIZE * 2;
@@ -104,16 +104,16 @@ function drawBrandHeader(ctx: CanvasRenderingContext2D): void {
   ctx.restore();
 }
 
-/** 繪製左右側邊直排航海資訊與船員編號（嚴格保持於 x < 114 與 x > 966 淨空帶，避免遮擋 QR） */
+/** 繪製左右側邊直排航海資訊與船員編號（嚴格保持於 x < 108 與 x > 972 淨空帶，避免遮擋 QR） */
 function drawSideMetadata(ctx: CanvasRenderingContext2D, serialNumber: string): void {
   ctx.save();
 
   // 左上三浪徽記
-  drawWaveTripleMark(ctx, 24, 304, 66, 28, '#1A3A52');
+  drawWaveTripleMark(ctx, 20, 304, 64, 26, '#1A3A52');
 
   // 左側垂直品牌標記
   ctx.save();
-  ctx.translate(58, 700);
+  ctx.translate(54, 700);
   ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = '#1A3A52';
   ctx.font = '700 18px "Space Mono", monospace';
@@ -124,7 +124,7 @@ function drawSideMetadata(ctx: CanvasRenderingContext2D, serialNumber: string): 
 
   // 右側垂直船員編號 NO.XXXXXX
   ctx.save();
-  ctx.translate(1022, 600);
+  ctx.translate(1026, 600);
   ctx.rotate(Math.PI / 2);
   ctx.fillStyle = '#1A3A52';
   ctx.font = '700 28px "Space Mono", monospace';
@@ -135,7 +135,7 @@ function drawSideMetadata(ctx: CanvasRenderingContext2D, serialNumber: string): 
 
   // 右側下方直排航海標語（使用宣紙米白以確保深海藍背景上具備清晰對比）
   ctx.save();
-  ctx.translate(1022, 920);
+  ctx.translate(1026, 920);
   ctx.rotate(Math.PI / 2);
   ctx.fillStyle = 'rgba(246, 242, 233, 0.90)';
   ctx.font = '700 17px "Space Mono", "Noto Sans TC", sans-serif';
@@ -167,32 +167,32 @@ function drawQrPortraitFrame(
   ctx.roundRect(QR_FRAME_X, QR_FRAME_Y, QR_FRAME_WIDTH, QR_FRAME_HEIGHT, 24);
   ctx.fill();
 
-  // 外框內緣細金米白飾線（完全位於白色靜默區外側）
+  // 外框內緣細金米白飾線（完全位於 840×840 白色靜默區外側）
   ctx.strokeStyle = 'rgba(246, 242, 233, 0.45)';
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(QR_FRAME_X + 5, QR_FRAME_Y + 5, QR_FRAME_WIDTH - 10, QR_FRAME_HEIGHT - 10, 20);
+  ctx.roundRect(QR_FRAME_X + 4, QR_FRAME_Y + 4, QR_FRAME_WIDTH - 8, QR_FRAME_HEIGHT - 8, 18);
   ctx.stroke();
 
-  // 四角砂金鉚釘（嚴格位於 820×820 白色靜默區之外）
+  // 四角砂金鉚釘（嚴格位於 840×840 白色靜默區之外）
   const rivetPositions = [
-    [QR_FRAME_X + 8, QR_FRAME_Y + 8],
-    [QR_FRAME_X + QR_FRAME_WIDTH - 8, QR_FRAME_Y + 8],
-    [QR_FRAME_X + 8, QR_FRAME_Y + QR_FRAME_HEIGHT - 8],
-    [QR_FRAME_X + QR_FRAME_WIDTH - 8, QR_FRAME_Y + QR_FRAME_HEIGHT - 8],
+    [QR_FRAME_X + 6, QR_FRAME_Y + 6],
+    [QR_FRAME_X + QR_FRAME_WIDTH - 6, QR_FRAME_Y + 6],
+    [QR_FRAME_X + 6, QR_FRAME_Y + QR_FRAME_HEIGHT - 6],
+    [QR_FRAME_X + QR_FRAME_WIDTH - 6, QR_FRAME_Y + QR_FRAME_HEIGHT - 6],
   ] as const;
 
   for (const [rx, ry] of rivetPositions) {
     ctx.fillStyle = '#C7A26B';
     ctx.strokeStyle = '#F6F2E9';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+    ctx.arc(rx, ry, 3.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
 
-  // 繪製含 4 模組純白靜默區的彩色融合 QR Code（820 × 820 px）
+  // 繪製含 1 模組精簡純白靜默區的彩色融合 QR Code（840 × 840 px）
   drawArtisticQrPhoto(
     ctx,
     QR_CANVAS_X,
@@ -324,7 +324,7 @@ function drawBoardingMemberCard(ctx: CanvasRenderingContext2D, data: CrewCardDat
   ctx.font = '700 18px "Space Mono", monospace';
   ctx.fillText('CREW', row1X + rowW - 90, row1Y + 128);
 
-  // 欄位二：艦隊（南部艦隊 / 雲嘉艦隊 / 中部艦隊）
+  // 欄位二：艦隊（南部／雲嘉／中部／萌獸／支援五大艦隊）
   const row2X = 166;
   const row2Y = 1468;
   const row2H = 180;
@@ -345,7 +345,7 @@ function drawBoardingMemberCard(ctx: CanvasRenderingContext2D, data: CrewCardDat
   ctx.font = '500 16px "Space Mono", sans-serif';
   ctx.fillText('FLEET', row2X + 86, row2Y + 22);
 
-  // 艦隊主標題（南部艦隊／雲嘉艦隊／中部艦隊）
+  // 艦隊主標題（南部／雲嘉／中部／萌獸／支援艦隊）
   ctx.fillStyle = '#12293A';
   ctx.font = '900 58px "Noto Serif TC", serif';
   ctx.textBaseline = 'middle';
@@ -449,7 +449,7 @@ export function renderCrewCardToCanvas(
 
   // 5. 放大 2 倍之方形航海 QR 頭像框與左上角水手帽（帽緣嚴格位於白色靜默區上方）
   drawQrPortraitFrame(ctx, data, photoImage);
-  drawSailorCap(ctx, 122, 244, 0.44);
+  drawSailorCap(ctx, 114, 240, 0.43);
 
   // 6. 底部港灣繫纜樁、燈塔剪影與航行大帆船
   drawHarborBollardAndLighthouse(ctx);

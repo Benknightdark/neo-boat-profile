@@ -618,7 +618,7 @@ export function drawFleetEmblem(
     ctx.beginPath();
     ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
     ctx.fill();
-  } else {
+  } else if (emblemType === 'sail') {
     // 中部艦隊：雙帆乘風圖樣
     ctx.beginPath();
     ctx.moveTo(0, -19);
@@ -632,6 +632,44 @@ export function drawFleetEmblem(
     ctx.moveTo(-18, 15);
     ctx.quadraticCurveTo(0, 21, 18, 15);
     ctx.stroke();
+  } else if (emblemType === 'paw') {
+    // 萌獸艦隊：簡約掌印圖樣
+    ctx.beginPath();
+    ctx.moveTo(0, 14);
+    ctx.bezierCurveTo(-11, 14, -12, 4, -7, 0);
+    ctx.bezierCurveTo(-3, -3, 3, -3, 7, 0);
+    ctx.bezierCurveTo(12, 4, 11, 14, 0, 14);
+    ctx.closePath();
+    ctx.fill();
+
+    const toes = [
+      [-12, -3, -0.35],
+      [-5, -11, -0.14],
+      [5, -11, 0.14],
+      [12, -3, 0.35],
+    ] as const;
+    for (const [tx, ty, rot] of toes) {
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, 3.6, 4.8, rot, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    // 支援艦隊：經典航海救生圈圖樣
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 四向固定綁帶
+    for (const angle of [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2]) {
+      ctx.save();
+      ctx.rotate(angle);
+      ctx.fillRect(8, -2.6, 8, 5.2);
+      ctx.restore();
+    }
   }
 
   ctx.restore();

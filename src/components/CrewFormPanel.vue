@@ -202,7 +202,7 @@
         <span class="step-badge">03</span>
         <div class="step-title-group">
           <h2 class="step-title">選擇地區艦隊</h2>
-          <p class="step-desc">挑選你的啟航航區，船員證將套用專屬艦隊章戳</p>
+          <p class="step-desc">挑選你的啟航艦隊，船員證將套用專屬艦隊章戳</p>
         </div>
       </div>
 
@@ -795,11 +795,12 @@ function handleFileDrop(event: DragEvent) {
 
 .fleet-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 0.75rem;
 }
 
 .fleet-card {
+  grid-column: span 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -811,6 +812,11 @@ function handleFileDrop(event: DragEvent) {
   background-color: var(--color-paper);
   cursor: pointer;
   transition: transform 0.18s var(--ease-smooth), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.fleet-card:nth-child(4),
+.fleet-card:nth-child(5) {
+  grid-column: span 3;
 }
 
 .fleet-card:hover {
@@ -985,6 +991,12 @@ function handleFileDrop(event: DragEvent) {
 
   .fleet-grid {
     grid-template-columns: 1fr;
+  }
+
+  .fleet-card,
+  .fleet-card:nth-child(4),
+  .fleet-card:nth-child(5) {
+    grid-column: auto;
   }
 }
 </style>

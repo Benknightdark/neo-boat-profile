@@ -22,7 +22,7 @@
 1. `App.vue` 將主視覺、船員證工作區與頁尾組合成頁面。
 2. 工作區透過 `useCrewCardState` 管理姓名、艦隊、編號、日期、照片與構圖狀態；表單元件以 props／事件和工作區互動。真實姓名為必填，空白時表單會停用下載／分享並於工作區二次阻擋。
 3. 照片可來自檔案選擇或使用者開啟的相機視窗。相機 Composable 取得影像串流並以 Canvas 擷取 Blob；照片狀態載入圖片供預覽及船員證繪製。
-4. `qrCode.ts` 產生 `https://neo-map.vercel.app/` 之 Version 4 Level H QR Code 矩陣與功能圖案保護遮罩；`artisticQrRenderer.ts` 依 `x-hw/amazing-qr` 彩色融合模式合成含 4 模組靜默區的 `820 × 820 px` QR 頭像（內部照片區 `660 × 660 px`）；Canvas renderer 繪製完整 `1080 × 1920` 船員證並產生 PNG Blob 供下載或原生分享。
+4. `qrCode.ts` 產生 `https://neo-map.vercel.app/` 之 Version 4 Level H QR Code 矩陣與功能圖案保護遮罩；`artisticQrRenderer.ts` 依 `x-hw/amazing-qr` 彩色融合模式合成含 1 模組精簡靜默區的 `840 × 840 px` QR 頭像（內部照片區 `792 × 792 px`）；Canvas renderer 繪製完整 `1080 × 1920` 船員證（支援南部、雲嘉、中部、萌獸與支援五大艦隊）並產生 PNG Blob 供下載或原生分享。
 5. 程式會在相機視窗關閉／卸載時停止串流，並在照片替換、清除或卸載時釋放對應 Object URL。
 
 ## 執行邊界

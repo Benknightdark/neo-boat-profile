@@ -115,8 +115,8 @@ describe('artisticQrRenderer amazing-qr 彩色融合演算法', () => {
     const portrait = createPortraitLikePhoto(INNER_SIZE);
     const blended = applyAmazingQrBlendToImageData(portrait, qr);
 
-    expect(blended.width).toBe(820);
-    expect(blended.height).toBe(820);
+    expect(blended.width).toBe(840);
+    expect(blended.height).toBe(840);
 
     const decoded = jsQR(blended.data, blended.width, blended.height);
     expect(decoded?.data).toBe(CREW_CARD_QR_URL);
@@ -146,14 +146,64 @@ describe('artisticQrRenderer amazing-qr 彩色融合演算法', () => {
     }
   });
 
-  it('50% 縮小取樣（410×410）模擬手機遠距掃描與壓縮後仍應可正確解碼', () => {
+  it('加上 12px 深海墨藍外框包圍 1 模組精簡白邊後，於 100% 與 50% 皆應正確解碼', () => {
+    const qr = getCrewCardQrMatrix();
+    const portrait = createPortraitLikePhoto(INNER_SIZE);
+    const blended = applyAmazingQrBlendToImageData(portrait, qr);
+
+    const frameBorder = 12;
+    const outerPad = 32;
+    const framedSize = blended.width + (frameBorder + outerPad) * 2;
+    const framed = new Uint8ClampedArray(framedSize * framedSize * 4);
+    for (let y = 0; y < framedSize; y += 1) {
+      for (let x = 0; x < framedSize; x += 1) {
+        const dstIdx = (y * framedSize + x) * 4;
+        const inFrame =
+          x >= outerPad &&
+          x < framedSize - outerPad &&
+          y >= outerPad &&
+          y < framedSize - outerPad;
+        const inQr =
+          x >= outerPad + frameBorder &&
+          x < framedSize - outerPad - frameBorder &&
+          y >= outerPad + frameBorder &&
+          y < framedSize - outerPad - frameBorder;
+
+        if (inQr) {
+          const sx = x - outerPad - frameBorder;
+          const sy = y - outerPad - frameBorder;
+          const srcIdx = (sy * blended.width + sx) * 4;
+          framed[dstIdx] = blended.data[srcIdx] ?? 255;
+          framed[dstIdx + 1] = blended.data[srcIdx + 1] ?? 255;
+          framed[dstIdx + 2] = blended.data[srcIdx + 2] ?? 255;
+          framed[dstIdx + 3] = 255;
+        } else if (inFrame) {
+          framed[dstIdx] = 0x1a;
+          framed[dstIdx + 1] = 0x3a;
+          framed[dstIdx + 2] = 0x52;
+          framed[dstIdx + 3] = 255;
+        } else {
+          framed[dstIdx] = 0x78;
+          framed[dstIdx + 1] = 0xa5;
+          framed[dstIdx + 2] = 0xbe;
+          framed[dstIdx + 3] = 255;
+        }
+      }
+    }
+
+    expect(jsQR(framed, framedSize, framedSize)?.data).toBe(CREW_CARD_QR_URL);
+    const half = downscaleBoxAverage(framed, framedSize, framedSize, 2);
+    expect(jsQR(half.data, half.width, half.height)?.data).toBe(CREW_CARD_QR_URL);
+  });
+
+  it('50% 縮小取樣（420×420）模擬手機遠距掃描與壓縮後仍應可正確解碼', () => {
     const qr = getCrewCardQrMatrix();
     const portrait = createPortraitLikePhoto(INNER_SIZE);
     const blended = applyAmazingQrBlendToImageData(portrait, qr);
     const half = downscaleBoxAverage(blended.data, blended.width, blended.height, 2);
 
-    expect(half.width).toBe(410);
-    expect(half.height).toBe(410);
+    expect(half.width).toBe(420);
+    expect(half.height).toBe(420);
     const decoded = jsQR(half.data, half.width, half.height);
     expect(decoded?.data).toBe(CREW_CARD_QR_URL);
   });
