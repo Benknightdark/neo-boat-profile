@@ -1,8 +1,8 @@
-/** 艦隊識別碼（對應南部、雲嘉、中部三大航區） */
-export type FleetId = 'south' | 'yunjia' | 'central';
+/** 艦隊識別碼（對應南部、雲嘉、中部、萌獸與支援五大艦隊） */
+export type FleetId = 'south' | 'yunjia' | 'central' | 'mengshou' | 'support';
 
 /** 艦隊專屬航海徽章圖示類型 */
-export type FleetEmblemType = 'lighthouse' | 'compass' | 'sail';
+export type FleetEmblemType = 'lighthouse' | 'compass' | 'sail' | 'paw' | 'lifebuoy';
 
 /** 頭像文青色調濾鏡 */
 export type PhotoToneFilter = 'none' | 'coastal' | 'film';

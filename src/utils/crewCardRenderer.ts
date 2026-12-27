@@ -1,11 +1,9 @@
 import { getFleetById } from '@/constants/fleets';
 import type { CrewCardData, PhotoToneFilter } from '@/types/crew';
-import { DEFAULT_CREW_NAME } from '@/utils/downloadFilename';
 import {
   drawCardSailingShip,
   drawFleetEmblem,
   drawHarborBollardAndLighthouse,
-  drawNauticalRope,
   drawPaperTexture,
   drawSailorCap,
   drawSeagulls,
@@ -15,42 +13,16 @@ import {
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1920;
 
-export const PORTHOLE_CENTER_X = 540;
-export const PORTHOLE_CENTER_Y = 678;
-export const PORTHOLE_OUTER_RADIUS = 236;
-export const PORTHOLE_INNER_RADIUS = 200;
+/** 放大約 2 倍之方形航海頭像相框（四邊等寬 12px 深海墨藍外框） */
+export const PHOTO_FRAME_X = 108;
+export const PHOTO_FRAME_Y = 270;
+export const PHOTO_FRAME_WIDTH = 864;
+export const PHOTO_FRAME_HEIGHT = 864;
 
-/** 依指定色調濾鏡繪製相容全瀏覽器的疊加色調（確保 Safari 與 Chrome 匯出皆一致） */
-function applyPhotoToneOverlay(
-  ctx: CanvasRenderingContext2D,
-  filter: PhotoToneFilter,
-  cx: number,
-  cy: number,
-  radius: number,
-): void {
-  if (filter === 'none') {
-    return;
-  }
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.clip();
-
-  if (filter === 'coastal') {
-    ctx.fillStyle = 'rgba(104, 164, 194, 0.20)';
-    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-    ctx.fillStyle = 'rgba(246, 242, 233, 0.08)';
-    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-  } else if (filter === 'film') {
-    ctx.fillStyle = 'rgba(212, 136, 106, 0.22)';
-    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-    ctx.fillStyle = 'rgba(199, 162, 107, 0.10)';
-    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-  }
-
-  ctx.restore();
-}
+/** 內部純淨使用者頭像繪製區（840 × 840 px，邊長為原 400px 圓窗的 2.1 倍） */
+export const PHOTO_BOX_X = 120;
+export const PHOTO_BOX_Y = 282;
+export const PHOTO_BOX_SIZE = 840;
 
 /** 繪製上下頂底標語橫條 */
 function drawMarqueeBar(ctx: CanvasRenderingContext2D, y: number, height: number): void {
@@ -77,189 +49,209 @@ function drawMarqueeBar(ctx: CanvasRenderingContext2D, y: number, height: number
   ctx.restore();
 }
 
-/** 繪製頂部手寫襯線感品牌主標題 */
+/** 繪製頂部手寫襯線感品牌主標題（收斂高度至 y ≈ 246px，與相框保留 24px 留白） */
 function drawBrandHeader(ctx: CanvasRenderingContext2D): void {
   ctx.save();
 
   // 英文斜體副標 Forever Young
   ctx.fillStyle = '#3D6E8C';
-  ctx.font = 'italic 700 54px "Playfair Display", Georgia, serif';
+  ctx.font = 'italic 700 46px "Playfair Display", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Forever Young', CARD_WIDTH / 2, 122);
+  ctx.fillText('Forever Young', CARD_WIDTH / 2, 110);
 
   // 英文下方雙側細線與錨點小字
   ctx.strokeStyle = 'rgba(26, 58, 82, 0.35)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(228, 160);
-  ctx.lineTo(426, 160);
-  ctx.moveTo(654, 160);
-  ctx.lineTo(852, 160);
+  ctx.moveTo(250, 144);
+  ctx.lineTo(436, 144);
+  ctx.moveTo(644, 144);
+  ctx.lineTo(830, 144);
   ctx.stroke();
 
   ctx.fillStyle = '#506C80';
-  ctx.font = '700 18px "Space Mono", monospace';
-  ctx.fillText('OCEAN VOYAGE', CARD_WIDTH / 2, 160);
+  ctx.font = '700 16px "Space Mono", monospace';
+  ctx.fillText('OCEAN VOYAGE', CARD_WIDTH / 2, 144);
 
-  // 中文大標「夢想啟航」搭配微幅立體襯影（底部收斂於 y ≈ 286px，與水手帽保有清晰留白）
-  ctx.font = '900 98px "Noto Serif TC", serif';
+  // 中文大標「夢想啟航」搭配微幅立體襯影
+  ctx.font = '900 84px "Noto Serif TC", serif';
   ctx.fillStyle = 'rgba(212, 136, 106, 0.28)';
-  ctx.fillText('夢想啟航', CARD_WIDTH / 2 + 5, 237);
+  ctx.fillText('夢想啟航', CARD_WIDTH / 2 + 4, 208);
   ctx.fillStyle = '#1A3A52';
-  ctx.fillText('夢想啟航', CARD_WIDTH / 2, 232);
+  ctx.fillText('夢想啟航', CARD_WIDTH / 2, 204);
 
-  // 筆觸飛白點綴（呼應參考圖標題周圍墨跡點綴）
+  // 筆觸飛白點綴
   ctx.fillStyle = '#D4886A';
   ctx.beginPath();
-  ctx.ellipse(314, 188, 17, 5.5, -0.45, 0, Math.PI * 2);
+  ctx.ellipse(330, 172, 15, 4.8, -0.45, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.ellipse(768, 190, 15, 5, 0.4, 0, Math.PI * 2);
+  ctx.ellipse(750, 174, 13.5, 4.5, 0.4, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
 }
 
-/** 繪製左右兩側航海資訊與直書船員編號 */
+/** 繪製左右側邊直排航海資訊與船員編號（保持於 x < 108 與 x > 972 淨空帶，避免遮擋相框） */
 function drawSideMetadata(ctx: CanvasRenderingContext2D, serialNumber: string): void {
   ctx.save();
 
-  // 左側三浪徽記與小字
-  drawWaveTripleMark(ctx, 88, 366, 94, 40, '#1A3A52');
-  ctx.fillStyle = '#1A3A52';
-  ctx.font = '700 20px "Space Mono", "Noto Sans TC", monospace';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  ctx.fillText('FOREVER', 88, 424);
-  ctx.fillText('YOUNG', 88, 450);
-  ctx.fillStyle = '#3D6E8C';
-  ctx.fillText('CREW PASS', 88, 476);
+  // 左上三浪徽記
+  drawWaveTripleMark(ctx, 20, 304, 64, 26, '#1A3A52');
 
-  // 右側航海郵戳框
+  // 左側垂直品牌標記
+  ctx.save();
+  ctx.translate(54, 700);
+  ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = '#1A3A52';
-  ctx.beginPath();
-  ctx.roundRect(844, 412, 146, 58, 10);
-  ctx.fill();
-  ctx.fillStyle = '#F6F2E9';
   ctx.font = '700 18px "Space Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('SET SAIL', 917, 431);
-  ctx.fillStyle = '#D4886A';
-  ctx.font = '700 17px "Noto Sans TC", sans-serif';
-  ctx.fillText('夢 想 艦 隊', 917, 454);
+  ctx.fillText('FOREVER YOUNG · CREW PASS', 0, 0);
+  ctx.restore();
 
   // 右側垂直船員編號 NO.XXXXXX
   ctx.save();
-  ctx.translate(932, 608);
+  ctx.translate(1026, 600);
   ctx.rotate(Math.PI / 2);
   ctx.fillStyle = '#1A3A52';
-  ctx.font = '700 32px "Space Mono", monospace';
+  ctx.font = '700 28px "Space Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(serialNumber, 0, 0);
   ctx.restore();
 
-  // 右側下方直排航海標語
-  ctx.fillStyle = '#1A3A52';
-  ctx.font = '700 20px "Space Mono", monospace';
-  ctx.textAlign = 'right';
-  const lines = ['WIND', 'WAVE', 'DREAM', 'FOREVER', 'YOUNG'];
-  lines.forEach((word, idx) => {
-    ctx.fillText(word, 992, 774 + idx * 28);
-  });
+  // 右側下方直排航海標語（使用宣紙米白以確保深海藍背景上具備清晰對比）
+  ctx.save();
+  ctx.translate(1026, 920);
+  ctx.rotate(Math.PI / 2);
+  ctx.fillStyle = 'rgba(246, 242, 233, 0.90)';
+  ctx.font = '700 17px "Space Mono", "Noto Sans TC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SET SAIL · 夢想艦隊', 0, 0);
+  ctx.restore();
 
   ctx.restore();
 }
 
-/** 繪製船艙圓窗與頭像（支援未上傳圖片時的文青預覽狀態） */
-function drawPortholeAndPortrait(
+/** 依指定色調濾鏡繪製方形疊加色調（確保 Safari 與 Chrome 匯出皆一致） */
+function applySquarePhotoToneOverlay(
+  ctx: CanvasRenderingContext2D,
+  filter: PhotoToneFilter,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  if (filter === 'none') {
+    return;
+  }
+
+  ctx.save();
+  if (filter === 'coastal') {
+    ctx.fillStyle = 'rgba(104, 164, 194, 0.20)';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = 'rgba(246, 242, 233, 0.08)';
+    ctx.fillRect(x, y, size, size);
+  } else if (filter === 'film') {
+    ctx.fillStyle = 'rgba(212, 136, 106, 0.22)';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = 'rgba(199, 162, 107, 0.10)';
+    ctx.fillRect(x, y, size, size);
+  }
+  ctx.restore();
+}
+
+/** 繪製放大約 2 倍的純淨方形航海頭像相框（支援拖曳縮放、色調濾鏡與未上傳佔位插畫） */
+function drawPhotoFrame(
   ctx: CanvasRenderingContext2D,
   data: CrewCardData,
   photoImage: HTMLImageElement | null,
 ): void {
-  const cx = PORTHOLE_CENTER_X;
-  const cy = PORTHOLE_CENTER_Y;
-  const outerR = PORTHOLE_OUTER_RADIUS;
-  const innerR = PORTHOLE_INNER_RADIUS;
-
   ctx.save();
 
-  // 圓窗陰影
-  ctx.fillStyle = 'rgba(18, 41, 58, 0.18)';
+  // 外框柔和陰影
+  ctx.fillStyle = 'rgba(18, 41, 58, 0.20)';
   ctx.beginPath();
-  ctx.arc(cx + 8, cy + 12, outerR + 4, 0, Math.PI * 2);
+  ctx.roundRect(
+    PHOTO_FRAME_X + 8,
+    PHOTO_FRAME_Y + 12,
+    PHOTO_FRAME_WIDTH,
+    PHOTO_FRAME_HEIGHT,
+    24,
+  );
   ctx.fill();
 
-  // 外環（深海墨藍）
+  // 深海墨藍外框
   ctx.fillStyle = '#1A3A52';
   ctx.beginPath();
-  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.roundRect(PHOTO_FRAME_X, PHOTO_FRAME_Y, PHOTO_FRAME_WIDTH, PHOTO_FRAME_HEIGHT, 24);
   ctx.fill();
 
-  // 外環白金細線邊框
-  ctx.strokeStyle = '#F6F2E9';
-  ctx.lineWidth = 4;
+  // 外框內緣細金米白飾線
+  ctx.strokeStyle = 'rgba(246, 242, 233, 0.45)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(cx, cy, outerR - 8, 0, Math.PI * 2);
+  ctx.roundRect(
+    PHOTO_FRAME_X + 4,
+    PHOTO_FRAME_Y + 4,
+    PHOTO_FRAME_WIDTH - 8,
+    PHOTO_FRAME_HEIGHT - 8,
+    18,
+  );
   ctx.stroke();
 
-  // 內框雙圈
-  ctx.strokeStyle = '#EFE9DC';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, innerR + 4, 0, Math.PI * 2);
-  ctx.stroke();
+  // 四角砂金鉚釘
+  const rivetPositions = [
+    [PHOTO_FRAME_X + 6, PHOTO_FRAME_Y + 6],
+    [PHOTO_FRAME_X + PHOTO_FRAME_WIDTH - 6, PHOTO_FRAME_Y + 6],
+    [PHOTO_FRAME_X + 6, PHOTO_FRAME_Y + PHOTO_FRAME_HEIGHT - 6],
+    [PHOTO_FRAME_X + PHOTO_FRAME_WIDTH - 6, PHOTO_FRAME_Y + PHOTO_FRAME_HEIGHT - 6],
+  ] as const;
 
-  // 8 顆羅盤砂金鉚釘
-  const rivetRingRadius = (outerR + innerR) / 2;
-  for (let i = 0; i < 8; i += 1) {
-    const angle = (i * Math.PI) / 4;
-    const rx = cx + Math.cos(angle) * rivetRingRadius;
-    const ry = cy + Math.sin(angle) * rivetRingRadius;
-
+  for (const [rx, ry] of rivetPositions) {
     ctx.fillStyle = '#C7A26B';
     ctx.strokeStyle = '#F6F2E9';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(rx, ry, 9.5, 0, Math.PI * 2);
+    ctx.arc(rx, ry, 3.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-
-    ctx.fillStyle = '#12293A';
-    ctx.beginPath();
-    ctx.arc(rx, ry, 3.2, 0, Math.PI * 2);
-    ctx.fill();
   }
 
-  // 圓形頭像區底色
+  // 內部純淨照片繪製區（840 × 840 px）
   ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+  ctx.rect(PHOTO_BOX_X, PHOTO_BOX_Y, PHOTO_BOX_SIZE, PHOTO_BOX_SIZE);
   ctx.clip();
 
-  const skyGrad = ctx.createLinearGradient(cx, cy - innerR, cx, cy + innerR);
+  const skyGrad = ctx.createLinearGradient(
+    PHOTO_BOX_X,
+    PHOTO_BOX_Y,
+    PHOTO_BOX_X,
+    PHOTO_BOX_Y + PHOTO_BOX_SIZE,
+  );
   skyGrad.addColorStop(0, '#FBF9F4');
   skyGrad.addColorStop(1, '#DCEAF1');
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(cx - innerR, cy - innerR, innerR * 2, innerR * 2);
+  ctx.fillRect(PHOTO_BOX_X, PHOTO_BOX_Y, PHOTO_BOX_SIZE, PHOTO_BOX_SIZE);
 
   if (photoImage && photoImage.naturalWidth > 0 && photoImage.naturalHeight > 0) {
-    // 依據 cover 比例加上 zoom 與 offsetX/offsetY 繪製使用者頭像
-    const diameter = innerR * 2;
     const baseScale = Math.max(
-      diameter / photoImage.naturalWidth,
-      diameter / photoImage.naturalHeight,
+      PHOTO_BOX_SIZE / photoImage.naturalWidth,
+      PHOTO_BOX_SIZE / photoImage.naturalHeight,
     );
     const drawScale = baseScale * data.framing.zoom;
     const drawWidth = photoImage.naturalWidth * drawScale;
     const drawHeight = photoImage.naturalHeight * drawScale;
 
-    const maxPanX = Math.max(0, (drawWidth - diameter) / 2) + innerR * 0.25;
-    const maxPanY = Math.max(0, (drawHeight - diameter) / 2) + innerR * 0.25;
+    const maxPanX = Math.max(0, (drawWidth - PHOTO_BOX_SIZE) / 2) + PHOTO_BOX_SIZE * 0.125;
+    const maxPanY = Math.max(0, (drawHeight - PHOTO_BOX_SIZE) / 2) + PHOTO_BOX_SIZE * 0.125;
     const shiftX = data.framing.offsetX * maxPanX;
     const shiftY = data.framing.offsetY * maxPanY;
+    const cx = PHOTO_BOX_X + PHOTO_BOX_SIZE / 2;
+    const cy = PHOTO_BOX_Y + PHOTO_BOX_SIZE / 2;
 
     ctx.drawImage(
       photoImage,
@@ -268,42 +260,39 @@ function drawPortholeAndPortrait(
       drawWidth,
       drawHeight,
     );
+
+    applySquarePhotoToneOverlay(ctx, data.framing.filter, PHOTO_BOX_X, PHOTO_BOX_Y, PHOTO_BOX_SIZE);
   } else {
     // 尚未上傳照片時的文青海洋預覽插畫
+    const cx = PHOTO_BOX_X + PHOTO_BOX_SIZE / 2;
+    const cy = PHOTO_BOX_Y + PHOTO_BOX_SIZE / 2;
+
     ctx.fillStyle = 'rgba(61, 110, 140, 0.14)';
     ctx.beginPath();
-    ctx.arc(cx, cy - 34, 58, 0, Math.PI * 2);
+    ctx.arc(cx, cy - 86, 108, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(cx, cy + 128, 118, Math.PI, Math.PI * 2);
+    ctx.arc(cx, cy + 224, 214, Math.PI, Math.PI * 2);
     ctx.fill();
 
-    // 柔和海浪線與提示文案
-    drawWaveTripleMark(ctx, cx - 54, cy + 88, 108, 36, '#3D6E8C');
+    drawWaveTripleMark(ctx, cx - 96, cy + 148, 192, 54, '#3D6E8C');
 
     ctx.fillStyle = '#1A3A52';
-    ctx.font = '700 28px "Noto Serif TC", serif';
+    ctx.font = '700 44px "Noto Serif TC", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('拍 照 或 上 傳 頭 像', cx, cy - 2);
+    ctx.fillText('拍 照 或 上 傳 頭 像', cx, cy - 6);
     ctx.fillStyle = '#506C80';
-    ctx.font = '500 20px "Noto Sans TC", sans-serif';
-    ctx.fillText('登錄你的專屬航海記憶', cx, cy + 36);
+    ctx.font = '500 28px "Noto Sans TC", sans-serif';
+    ctx.fillText('登錄你的專屬航海記憶', cx, cy + 52);
   }
 
   ctx.restore();
 
-  // 套用文青色調濾鏡疊層
-  if (photoImage && photoImage.naturalWidth > 0) {
-    applyPhotoToneOverlay(ctx, data.framing.filter, cx, cy, innerR);
-  }
-
-  // 圓窗內緣極細陰影邊框
-  ctx.strokeStyle = 'rgba(18, 41, 58, 0.22)';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-  ctx.stroke();
+  // 相框內緣細線勾邊
+  ctx.strokeStyle = 'rgba(18, 41, 58, 0.18)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(PHOTO_BOX_X, PHOTO_BOX_Y, PHOTO_BOX_SIZE, PHOTO_BOX_SIZE);
 
   ctx.restore();
 }
@@ -311,9 +300,9 @@ function drawPortholeAndPortrait(
 /** 繪製中間登船成員卡片與直向日期條 */
 function drawBoardingMemberCard(ctx: CanvasRenderingContext2D, data: CrewCardData): void {
   const cardX = 128;
-  const cardY = 994;
+  const cardY = 1180;
   const cardW = 842;
-  const cardH = 656;
+  const cardH = 496;
   const fleet = getFleetById(data.fleetId);
 
   ctx.save();
@@ -321,14 +310,14 @@ function drawBoardingMemberCard(ctx: CanvasRenderingContext2D, data: CrewCardDat
   // 卡片柔和陰影
   ctx.fillStyle = 'rgba(18, 41, 58, 0.14)';
   ctx.beginPath();
-  ctx.roundRect(cardX + 10, cardY + 12, cardW, cardH, 38);
+  ctx.roundRect(cardX + 10, cardY + 12, cardW, cardH, 34);
   ctx.fill();
 
-  // 左側直向深海墨藍登船日期條
+  // 左側直向深海墨藍登船日期條（底部 y=1596，與左下燈塔頂端 y=1618 保持 22px 留白）
   const tagX = 64;
-  const tagY = 1164;
+  const tagY = 1286;
   const tagW = 68;
-  const tagH = 342;
+  const tagH = 310;
   ctx.fillStyle = '#1A3A52';
   ctx.beginPath();
   ctx.roundRect(tagX, tagY, tagW, tagH, [24, 0, 0, 24]);
@@ -338,7 +327,7 @@ function drawBoardingMemberCard(ctx: CanvasRenderingContext2D, data: CrewCardDat
   ctx.translate(tagX + tagW / 2, tagY + tagH / 2);
   ctx.rotate(Math.PI / 2);
   ctx.fillStyle = '#F6F2E9';
-  ctx.font = '700 32px "Space Mono", monospace';
+  ctx.font = '700 30px "Space Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(data.boardingDate, 0, 0);
@@ -349,122 +338,127 @@ function drawBoardingMemberCard(ctx: CanvasRenderingContext2D, data: CrewCardDat
   ctx.strokeStyle = '#1A3A52';
   ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.roundRect(cardX, cardY, cardW, cardH, 38);
+  ctx.roundRect(cardX, cardY, cardW, cardH, 34);
   ctx.fill();
   ctx.stroke();
 
   // 卡片內標題：≋ 登船成員 ≋
-  drawWaveTripleMark(ctx, 278, 1040, 88, 34, '#D4886A');
-  drawWaveTripleMark(ctx, 732, 1040, 88, 34, '#D4886A');
+  drawWaveTripleMark(ctx, 278, 1210, 82, 28, '#D4886A');
+  drawWaveTripleMark(ctx, 738, 1210, 82, 28, '#D4886A');
 
   ctx.fillStyle = '#1A3A52';
-  ctx.font = '900 52px "Noto Serif TC", serif';
+  ctx.font = '900 44px "Noto Serif TC", serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('登 船 成 員', cardX + cardW / 2, 1058);
+  ctx.fillText('登 船 成 員', cardX + cardW / 2, 1226);
 
   ctx.fillStyle = '#506C80';
-  ctx.font = '700 20px "Space Mono", sans-serif';
-  ctx.fillText('CREW MEMBER', cardX + cardW / 2, 1100);
+  ctx.font = '700 18px "Space Mono", sans-serif';
+  ctx.fillText('CREW MEMBER', cardX + cardW / 2, 1260);
 
-  // 欄位一：姓名 / 暱稱
+  // 欄位一：真實姓名（必填）
   const row1X = 166;
-  const row1Y = 1134;
+  const row1Y = 1284;
   const rowW = 766;
-  const row1H = 208;
+  const row1H = 166;
   ctx.fillStyle = '#F6F2E9';
   ctx.strokeStyle = '#1A3A52';
   ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.roundRect(row1X, row1Y, rowW, row1H, 24);
+  ctx.roundRect(row1X, row1Y, rowW, row1H, 22);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#1A3A52';
-  ctx.font = '700 23px "Noto Sans TC", sans-serif';
+  ctx.font = '700 22px "Noto Sans TC", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('姓名/暱稱', row1X + 28, row1Y + 22);
+  ctx.fillText('真實姓名', row1X + 28, row1Y + 18);
   ctx.fillStyle = '#506C80';
-  ctx.font = '500 17px "Space Mono", sans-serif';
-  ctx.fillText('NAME / NICKNAME', row1X + 148, row1Y + 26);
+  ctx.font = '500 16px "Space Mono", sans-serif';
+  ctx.fillText('REAL NAME', row1X + 128, row1Y + 22);
 
-  // 動態測量名稱寬度並自動縮放字體大小，防止超長名稱溢框
-  const displayName = data.name.trim() || DEFAULT_CREW_NAME;
-  let nameFontSize = 72;
-  const maxNameWidth = 510;
-  while (nameFontSize > 38) {
-    ctx.font = `900 ${nameFontSize}px "Noto Serif TC", sans-serif`;
-    if (ctx.measureText(displayName).width <= maxNameWidth) {
-      break;
-    }
-    nameFontSize -= 4;
-  }
-
-  ctx.fillStyle = '#12293A';
+  const trimmedName = data.name.trim();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(displayName, row1X + 32, row1Y + 128);
+  if (trimmedName) {
+    // 動態測量名稱寬度並自動縮放字體大小，防止超長名稱溢框
+    let nameFontSize = 66;
+    const maxNameWidth = 510;
+    while (nameFontSize > 36) {
+      ctx.font = `900 ${nameFontSize}px "Noto Serif TC", sans-serif`;
+      if (ctx.measureText(trimmedName).width <= maxNameWidth) {
+        break;
+      }
+      nameFontSize -= 4;
+    }
+    ctx.fillStyle = '#12293A';
+    ctx.fillText(trimmedName, row1X + 32, row1Y + 104);
+  } else {
+    ctx.fillStyle = '#8A9AA6';
+    ctx.font = '700 40px "Noto Sans TC", sans-serif';
+    ctx.fillText('請輸入正確人名', row1X + 32, row1Y + 104);
+  }
 
   // 右側「船員 / CREW」印記
   ctx.strokeStyle = 'rgba(26, 58, 82, 0.24)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(row1X + rowW - 178, row1Y + 46);
-  ctx.lineTo(row1X + rowW - 178, row1Y + row1H - 34);
+  ctx.moveTo(row1X + rowW - 178, row1Y + 34);
+  ctx.lineTo(row1X + rowW - 178, row1Y + row1H - 26);
   ctx.stroke();
 
   ctx.fillStyle = '#1A3A52';
-  ctx.font = '900 46px "Noto Serif TC", serif';
+  ctx.font = '900 40px "Noto Serif TC", serif';
   ctx.textAlign = 'center';
-  ctx.fillText('船員', row1X + rowW - 90, row1Y + 110);
+  ctx.fillText('船員', row1X + rowW - 90, row1Y + 86);
   ctx.fillStyle = '#506C80';
-  ctx.font = '700 20px "Space Mono", monospace';
-  ctx.fillText('CREW', row1X + rowW - 90, row1Y + 158);
+  ctx.font = '700 18px "Space Mono", monospace';
+  ctx.fillText('CREW', row1X + rowW - 90, row1Y + 128);
 
-  // 欄位二：艦隊（南部艦隊 / 雲嘉艦隊 / 中部艦隊）
+  // 欄位二：艦隊（南部／雲嘉／中部／萌獸／支援五大艦隊）
   const row2X = 166;
-  const row2Y = 1366;
-  const row2H = 228;
+  const row2Y = 1468;
+  const row2H = 180;
   ctx.fillStyle = '#F6F2E9';
   ctx.strokeStyle = '#1A3A52';
   ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.roundRect(row2X, row2Y, rowW, row2H, 24);
+  ctx.roundRect(row2X, row2Y, rowW, row2H, 22);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#1A3A52';
-  ctx.font = '700 23px "Noto Sans TC", sans-serif';
+  ctx.font = '700 22px "Noto Sans TC", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('艦隊', row2X + 28, row2Y + 22);
+  ctx.fillText('艦隊', row2X + 28, row2Y + 18);
   ctx.fillStyle = '#506C80';
-  ctx.font = '500 17px "Space Mono", sans-serif';
-  ctx.fillText('FLEET', row2X + 88, row2Y + 26);
+  ctx.font = '500 16px "Space Mono", sans-serif';
+  ctx.fillText('FLEET', row2X + 86, row2Y + 22);
 
-  // 艦隊主標題（南部艦隊／雲嘉艦隊／中部艦隊）
+  // 艦隊主標題（南部／雲嘉／中部／萌獸／支援艦隊）
   ctx.fillStyle = '#12293A';
-  ctx.font = '900 66px "Noto Serif TC", serif';
+  ctx.font = '900 58px "Noto Serif TC", serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText(fleet.fleetTitle, row2X + 32, row2Y + 114);
+  ctx.fillText(fleet.fleetTitle, row2X + 32, row2Y + 92);
 
   // 艦隊英文副標與航線語
   ctx.fillStyle = fleet.accentColor;
-  ctx.font = '700 21px "Space Mono", "Noto Sans TC", sans-serif';
+  ctx.font = '700 20px "Space Mono", "Noto Sans TC", sans-serif';
   ctx.fillText(
     `${fleet.englishLabel} · ${fleet.tagline}`,
     row2X + 32,
-    row2Y + 182,
+    row2Y + 146,
   );
 
-  // 艦隊專屬郵戳徽章（置於欄位二中右側上方，避開右下角帆船帆頂）
+  // 艦隊專屬郵戳徽章（置於艦隊名稱右側、帆船主帆左側，避開重疊）
   drawFleetEmblem(
     ctx,
     fleet.emblemType,
-    row2X + rowW - 196,
-    row2Y + 90,
-    42,
+    602,
+    1538,
+    36,
     fleet.accentColor,
   );
 
@@ -542,13 +536,12 @@ export function renderCrewCardToCanvas(
   drawSideMetadata(ctx, data.serialNumber);
   drawSeagulls(ctx);
 
-  // 4. 登船成員卡片（先繪製，讓麻繩與大船能自然覆蓋於邊緣形成景深）
+  // 4. 登船成員卡片（先繪製，讓大船與繫纜樁能自然覆蓋於邊緣形成景深）
   drawBoardingMemberCard(ctx, data);
 
-  // 5. 船艙圓窗、頭像、麻繩與水手帽（帽頂與「夢想啟航」保持清晰距離）
-  drawNauticalRope(ctx, PORTHOLE_CENTER_X, PORTHOLE_CENTER_Y, PORTHOLE_OUTER_RADIUS);
-  drawPortholeAndPortrait(ctx, data, photoImage);
-  drawSailorCap(ctx, 434, 446, 0.85);
+  // 5. 放大約 2 倍之方形航海頭像相框與左上角水手帽
+  drawPhotoFrame(ctx, data, photoImage);
+  drawSailorCap(ctx, 114, 240, 0.43);
 
   // 6. 底部港灣繫纜樁、燈塔剪影與航行大帆船
   drawHarborBollardAndLighthouse(ctx);

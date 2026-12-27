@@ -1,6 +1,6 @@
 import type { FleetConfig, FleetId, PhotoFilterOption } from '@/types/crew';
 
-/** 三大地區艦隊設定清單（使用 as const satisfies 維持嚴格字面型別） */
+/** 五大艦隊設定清單（使用 as const satisfies 維持嚴格字面型別） */
 export const FLEET_OPTIONS = [
   {
     id: 'south',
@@ -28,6 +28,24 @@ export const FLEET_OPTIONS = [
     tagline: '乘風築夢',
     accentColor: '#5A8C83',
     emblemType: 'sail',
+  },
+  {
+    id: 'mengshou',
+    label: '10-16歲',
+    fleetTitle: '萌獸艦隊',
+    englishLabel: 'MENGSHOU FLEET',
+    tagline: '青春無畏',
+    accentColor: '#B5823E',
+    emblemType: 'paw',
+  },
+  {
+    id: 'support',
+    label: '其他區',
+    fleetTitle: '支援艦隊',
+    englishLabel: 'SUPPORT FLEET',
+    tagline: '並肩護航',
+    accentColor: '#6B5E8A',
+    emblemType: 'lifebuoy',
   },
 ] as const satisfies readonly FleetConfig[];
 

@@ -86,7 +86,7 @@
             <span>打造我的船員證</span>
             <ArrowDown class="cta-icon" :size="18" />
           </a>
-          <span class="hero-fleet-badges">南部艦隊 · 雲嘉艦隊 · 中部艦隊</span>
+          <span class="hero-fleet-badges">南部艦隊 · 雲嘉艦隊 · 中部艦隊 · 萌獸艦隊 · 支援艦隊</span>
         </div>
       </div>
     </div>
