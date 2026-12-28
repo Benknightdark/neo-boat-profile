@@ -10,10 +10,10 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 應用程式入口與根元件 | 掛載應用、載入全域樣式、組合頁面區塊 | `src/main.ts` 載入 `App.vue` 與樣式；`App.vue` 載入頁面元件 | 沒有已確認的禁止依賴清單或機械檢查 | `src/main.ts`、`src/App.vue` |
 | 船員證工作區 | 協調表單、預覽、拍照視窗、狀態與下載／分享 | 元件、`useCrewCardState`、檔名工具 | 沒有已確認的禁止依賴清單或機械檢查 | `src/components/CrewCardStudio.vue` |
-| 介面元件 | 顯示表單、Canvas 預覽、相機視窗、主視覺與裝飾 SVG | 型別、艦隊設定、工作區傳入的 props 與事件 | 沒有已確認的禁止依賴清單或機械檢查 | `src/components/` |
+| 介面元件 | 顯示表單、Canvas 預覽、相機視窗、主視覺（含「下載登島地圖QR Code」按鈕）與裝飾 SVG | 型別、艦隊設定、`mapQrRenderer`、工作區傳入的 props 與事件 | 沒有已確認的禁止依賴清單或機械檢查 | `src/components/` |
 | Composables | 管理船員證反應式狀態、照片生命週期與相機串流 | Vue、`src/types/`、`src/utils/` 及瀏覽器媒體 API | 沒有已確認的禁止依賴清單或機械檢查 | `src/composables/` |
-| 領域工具與設定 | 產生編號／日期／檔名、繪製插圖與船員證 Canvas（放大約 2 倍之純淨 `840 × 840 px` 方形航海相框；另保留未接線的 `qrCode.ts` 編碼器待用）、定義艦隊與資料型別 | `src/types/`、`src/constants/` 和 Canvas 瀏覽器 API | 沒有已確認的禁止依賴清單或機械檢查 | `src/utils/`（含保留待用之 `qrCode.ts`）、`src/constants/`、`src/types/` |
-| 測試與建置設定 | 執行 unit tests（含 `jsqr` 對保留之 `qrCode.ts` 解碼驗證）、瀏覽器 E2E、型別檢查與靜態建置 | Vitest、Vue Test Utils、Playwright、`jsqr`（僅 `devDependencies`）、Vite 設定 | 無獨立架構檢查器 | `package.json`、`vite.config.ts`、`playwright.config.ts`、`src/**/__tests__/`、`e2e/` |
+| 領域工具與設定 | 產生編號／日期／檔名、ISO/IEC 18004 Level H QR Code 矩陣、繪製獨立登島地圖 QR 圖卡（`960 × 1120 px`，文字「掃描我，去登島」）、繪製插圖與純淨船員證 Canvas（放大約 2 倍之 `840 × 840 px` 方形航海相框）、定義艦隊與資料型別 | `src/types/`、`src/constants/` 和 Canvas 瀏覽器 API | 沒有已確認的禁止依賴清單或機械檢查 | `src/utils/`（含 `qrCode.ts`、`mapQrRenderer.ts`、`crewCardRenderer.ts`）、`src/constants/`、`src/types/` |
+| 測試與建置設定 | 執行 unit tests（含 `jsqr` 對 `qrCode.ts` 解碼驗證）、瀏覽器 E2E（含匯出 PNG 掃碼驗證）、型別檢查與靜態建置 | Vitest、Vue Test Utils、Playwright、`jsqr`（僅 `devDependencies`）、Vite 設定 | 無獨立架構檢查器 | `package.json`、`vite.config.ts`、`playwright.config.ts`、`src/**/__tests__/`、`e2e/` |
 
 依賴方向是由目前匯入關係整理而成的文件描述；專案尚無可執行的依賴邊界檢查，不應把表格當成機械保證。
 
@@ -22,7 +22,7 @@
 1. `App.vue` 將主視覺、船員證工作區與頁尾組合成頁面。
 2. 工作區透過 `useCrewCardState` 管理姓名、艦隊、編號、日期、照片與構圖狀態；表單元件以 props／事件和工作區互動。真實姓名為必填，空白時表單會停用下載／分享並於工作區二次阻擋。
 3. 照片可來自檔案選擇或使用者開啟的相機視窗。相機 Composable 取得影像串流並以 Canvas 擷取 Blob；照片狀態載入圖片供預覽及船員證繪製。
-4. Canvas renderer 將純淨使用者照片放大繪製於 `840 × 840 px` 方形航海相框，目前畫布不繪製 QR Code；輸出完整 `1080 × 1920` 船員證（支援南部、雲嘉、中部、萌獸與支援五大艦隊）PNG Blob 供下載或原生分享。`src/utils/qrCode.ts` 與 `devDependencies.jsqr` 保留於儲存庫供後續需要時啟用。
+4. Canvas renderer 將純淨使用者照片放大繪製於 `840 × 840 px` 方形航海相框（船員證本身不含 QR Code），輸出完整 `1080 × 1920` 船員證（支援南部、雲嘉、中部、萌獸與支援五大艦隊）PNG Blob 供下載或原生分享。主視覺的「下載登島地圖QR Code」按鈕則呼叫 `mapQrRenderer.ts` 搭配 `qrCode.ts` 匯出 `960 × 1120 px` 獨立 QR Code PNG 圖卡（`https://neo-map.vercel.app/`，下方含文字「掃描我，去登島」）。`devDependencies.jsqr` 僅供單元測試與 E2E 掃碼驗證，不進入正式建置輸出。
 5. 程式會在相機視窗關閉／卸載時停止串流，並在照片替換、清除或卸載時釋放對應 Object URL。
 
 ## 執行邊界

@@ -109,6 +109,73 @@
   }
 }
 
+/* 登島地圖 QR Code 按鈕：強烈彈性跳動＋微搖擺強調 */
+@keyframes fy-qr-cta-bounce {
+  0%,
+  56%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  64% {
+    transform: translate3d(0, -7px, 0) scale(1.06) rotate(-2.2deg);
+  }
+  72% {
+    transform: translate3d(0, 0, 0) scale(0.98) rotate(1.8deg);
+  }
+  80% {
+    transform: translate3d(0, -5px, 0) scale(1.05) rotate(-1.5deg);
+  }
+  88% {
+    transform: translate3d(0, -1px, 0) scale(1.02) rotate(0.8deg);
+  }
+}
+
+/* 登島地圖 QR Code 按鈕：外擴暖橘脈衝光環 */
+@keyframes fy-qr-cta-ring {
+  0% {
+    transform: scale(1, 1);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.18, 1.56);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.18, 1.56);
+    opacity: 0;
+  }
+}
+
+/* 登島地圖 QR Code 按鈕：斜向高光掃掠 */
+@keyframes fy-qr-cta-sheen {
+  0%,
+  52% {
+    transform: translate3d(-160%, 0, 0) skewX(-24deg);
+  }
+  82%,
+  100% {
+    transform: translate3d(340%, 0, 0) skewX(-24deg);
+  }
+}
+
+/* 登島地圖 QR Code 圖示同步強調跳動 */
+@keyframes fy-qr-icon-pop {
+  0%,
+  56%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  68% {
+    transform: scale(1.22) rotate(-8deg);
+  }
+  78% {
+    transform: scale(1.14) rotate(8deg);
+  }
+  88% {
+    transform: scale(1.05) rotate(-3deg);
+  }
+}
+
 /* 無障礙降動態偏好設定 */
 @media (prefers-reduced-motion: reduce) {
   .fy-anim-wave,
@@ -119,7 +186,11 @@
   .fy-anim-flag,
   .fy-anim-wake,
   .fy-anim-seagull,
-  .fy-anim-compass {
+  .fy-anim-compass,
+  .fy-anim-qr-cta,
+  .fy-anim-qr-cta::after,
+  .fy-anim-qr-sheen,
+  .fy-anim-qr-icon {
     animation: none !important;
   }
 }
