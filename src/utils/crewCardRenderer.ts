@@ -536,7 +536,7 @@ export function renderCrewCardToCanvas(
   drawSideMetadata(ctx, data.serialNumber);
   drawSeagulls(ctx);
 
-  // 4. 登船成員卡片（先繪製，讓大船與繫纜樁能自然覆蓋於邊緣形成景深）
+  // 4. 登船成員卡片（先繪製，讓大船與繫纜樁能自然覆蓋於底緣形成景深）
   drawBoardingMemberCard(ctx, data);
 
   // 5. 放大約 2 倍之方形航海頭像相框與左上角水手帽

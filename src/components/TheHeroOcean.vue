@@ -82,11 +82,28 @@
 
 
         <div class="hero-actions">
-          <a href="#crew-studio" class="hero-cta">
-            <span>打造我的船員證</span>
-            <ArrowDown class="cta-icon" :size="18" />
-          </a>
-          <span class="hero-fleet-badges">南部艦隊 · 雲嘉艦隊 · 中部艦隊 · 萌獸艦隊 · 支援艦隊</span>
+          <div class="hero-cta-row">
+            <a href="#crew-studio" class="hero-cta">
+              <span>打造我的船員證</span>
+              <ArrowDown class="cta-icon" :size="18" />
+            </a>
+            <button
+              type="button"
+              class="hero-cta-secondary fy-anim-qr-cta"
+              :disabled="isDownloadingMapQr"
+              data-testid="btn-download-map-qr"
+              @click="handleDownloadMapQr"
+            >
+              <span class="cta-sheen" aria-hidden="true">
+                <span class="cta-sheen-bar fy-anim-qr-sheen"></span>
+              </span>
+              <QrCode class="qr-cta-icon fy-anim-qr-icon" :size="18" />
+              <span class="qr-cta-label">下載登島地圖QR Code</span>
+            </button>
+          </div>
+          <p v-if="mapQrError" class="hero-qr-error" role="alert">
+            {{ mapQrError }}
+          </p>
         </div>
       </div>
     </div>
@@ -101,9 +118,39 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowDown } from 'lucide-vue-next';
+import { ArrowDown, QrCode } from 'lucide-vue-next';
+import { ref } from 'vue';
 import OceanWavesSvg from '@/components/OceanWavesSvg.vue';
 import SailingShipSvg from '@/components/SailingShipSvg.vue';
+import { MAP_QR_FILENAME, exportMapQrBlob } from '@/utils/mapQrRenderer';
+
+const isDownloadingMapQr = ref(false);
+const mapQrError = ref<string | null>(null);
+
+async function handleDownloadMapQr() {
+  if (isDownloadingMapQr.value) {
+    return;
+  }
+  isDownloadingMapQr.value = true;
+  mapQrError.value = null;
+
+  try {
+    const blob = await exportMapQrBlob();
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = MAP_QR_FILENAME;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  } catch (error) {
+    mapQrError.value =
+      error instanceof Error ? error.message : '下載失敗，請稍後再試。';
+  } finally {
+    isDownloadingMapQr.value = false;
+  }
+}
 </script>
 
 <style scoped>
@@ -272,24 +319,130 @@ import SailingShipSvg from '@/components/SailingShipSvg.vue';
   gap: 0.65rem;
 }
 
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .hero-cta {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
   padding: 0.8rem 1.75rem;
   border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-ink-navy);
   background-color: var(--color-ink-navy);
   color: var(--color-paper-card);
   text-decoration: none;
   font-weight: 700;
   letter-spacing: 0.06em;
   box-shadow: var(--shadow-paper);
-  transition: transform 0.22s var(--ease-smooth), background-color 0.22s ease;
+  transition: transform 0.22s var(--ease-smooth), background-color 0.22s ease, border-color 0.22s ease;
 }
 
 .hero-cta:hover {
   background-color: var(--color-sunset-coral-dark);
+  border-color: var(--color-sunset-coral-dark);
   transform: translateY(-2px);
+}
+
+.hero-cta-secondary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.55rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid #9A4D31;
+  background: linear-gradient(135deg, #D98B6C 0%, #BA6444 100%);
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow: visible;
+  box-shadow: 0 10px 26px -6px rgba(186, 100, 68, 0.58), 0 0 0 3px rgba(217, 139, 108, 0.24);
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-smooth), filter 0.22s ease, box-shadow 0.22s ease;
+}
+
+.fy-anim-qr-cta {
+  animation: fy-qr-cta-bounce 2.2s ease-in-out infinite;
+}
+
+.fy-anim-qr-cta::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 3px solid rgba(212, 136, 106, 0.88);
+  pointer-events: none;
+  animation: fy-qr-cta-ring 1.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.cta-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cta-sheen-bar {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 36%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.58) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translate3d(-160%, 0, 0) skewX(-24deg);
+}
+
+.fy-anim-qr-sheen {
+  animation: fy-qr-cta-sheen 2.6s ease-in-out infinite;
+}
+
+.qr-cta-icon,
+.qr-cta-label {
+  position: relative;
+  z-index: 1;
+}
+
+.fy-anim-qr-icon {
+  animation: fy-qr-icon-pop 2.2s ease-in-out infinite;
+}
+
+.hero-cta-secondary:hover:not(:disabled) {
+  animation-play-state: paused;
+  filter: brightness(1.06);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 14px 30px -6px rgba(186, 100, 68, 0.68), 0 0 0 4px rgba(217, 139, 108, 0.32);
+}
+
+.hero-cta-secondary:hover:not(:disabled)::after,
+.hero-cta-secondary:disabled,
+.hero-cta-secondary:disabled::after,
+.hero-cta-secondary:disabled .cta-sheen-bar,
+.hero-cta-secondary:disabled .qr-cta-icon {
+  animation-play-state: paused;
+}
+
+.hero-cta-secondary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.hero-qr-error {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #B4432C;
 }
 
 .cta-icon {
@@ -298,14 +451,6 @@ import SailingShipSvg from '@/components/SailingShipSvg.vue';
 
 .hero-cta:hover .cta-icon {
   transform: translateY(2px);
-}
-
-.hero-fleet-badges {
-  font-family: var(--font-serif);
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--color-ocean-mid);
-  letter-spacing: 0.08em;
 }
 
 .hero-sea-stage {
